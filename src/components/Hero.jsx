@@ -81,8 +81,9 @@ export default function Hero() {
             </StarBorder>
           </div>
 
-          <div data-intro-reveal style={{ '--intro-step': 4 }} className="pt-4">
-            <CertificationBadge />
+          <div data-intro-reveal style={{ '--intro-step': 4 }} className="pt-4 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-4">
+            <CertificationBadge program="Claude Startup Program" />
+            <CertificationBadge program="Claude Cybersecurity Program" />
           </div>
         </div>
       </div>
