@@ -1,44 +1,57 @@
 import { useEffect, useRef } from 'react'
 
-// Deep space → the three bodies orbit fast → they snap into a syzygy with a
-// flash → the aligned logo flies into the header while deep space fades away
-// to the light page. About 2.1s; a click skips ahead to the alignment so
-// the logo still lands in the corner.
+// The opening, drawn on the same violet-mist light as the hero so nothing
+// flips colour: soft particles drift in → the three bodies orbit → they snap
+// into a line (AI, people, your business, the order the headline reads) with
+// a gentle flash → the aligned row glides down into the exact spots beside
+// the headline where the hero's own orbiting bodies start, while the intro's
+// light melts into the page. About 2.3s; a click skips ahead to the
+// alignment.
 //
 // Drawn imperatively (a canvas plus three positioned divs) on one rAF loop.
-// While it plays, HomePage hides the header logo and text and the hero copy
-// (the intro rules in index.css), and the callbacks hand over:
+// While it plays, HomePage hides the header logo and text, the hero copy and
+// the hero's orbit bodies and tracks (the intro rules in index.css), and the
+// callbacks hand over:
 //   onStart     the first frame is on screen, so the pre-hydration cover can go
 //   onReveal    the hero copy should start rising in
-//   onComplete  the bodies sit exactly on the header logo; swap in the real
-//               one and unmount this. The last
-//               frame stays up until then, so the handoff never shows a gap.
+//   onComplete  the bodies sit exactly on the hero's aligned bodies; swap in
+//               the real ones and unmount this. The last frame stays up until
+//               then, so the handoff never shows a gap.
+// If the hero bodies can't be found, the bodies land on the header logo as
+// before.
 const T = {
-  fadeIn: 0.25,
-  alignStart: 0.75,
-  alignEnd: 1.2,
-  flyStart: 1.3,
-  flyEnd: 2.1,
-  reveal: 1.8,
+  fadeIn: 0.35,
+  alignStart: 0.8,
+  alignEnd: 1.3,
+  flyStart: 1.4,
+  flyEnd: 2.3,
+  reveal: 1.85,
 }
 
-// Orbit shapes from the original intro, periods sped up 3x. `key` matches the
-// Logo orb each body lands on. Later bodies draw on top.
+// `hero` is the HeroOrbits body each lands on; `orb` the header Logo orb used
+// as a fallback. alignX orders the row AI → people → your business.
 const SPEED = 3
 const BODIES = [
   {
-    key: 'sky', size: 56, r: 130, phase: 240, period: 4.0 / SPEED, alignX: 62, trail: '56,189,248',
-    className: 'bg-gradient-to-br from-sky-400 to-sky-600 shadow-[0_0_30px_rgba(14,165,233,0.9)]',
+    key: 'white', hero: 'business', orb: 'white', size: 76, r: 120, phase: 0, period: 3.0 / SPEED, alignX: 78,
+    trail: '148,163,184',
+    className: 'bg-gradient-to-br from-white to-slate-100 ring-1 ring-slate-300 shadow-[0_0_36px_rgba(100,116,139,0.35)]',
   },
   {
-    key: 'white', size: 80, r: 120, phase: 0, period: 3.0 / SPEED, alignX: -62, trail: '255,255,255',
-    className: 'bg-gradient-to-br from-white to-slate-200 ring-1 ring-slate-400/70 shadow-[0_0_40px_rgba(255,255,255,0.9)]',
+    key: 'sky', hero: 'people', orb: 'sky', size: 60, r: 135, phase: 240, period: 4.0 / SPEED, alignX: 0,
+    trail: '14,165,233',
+    className: 'bg-gradient-to-br from-sky-400 to-sky-600 shadow-[0_0_36px_rgba(14,165,233,0.6)]',
   },
   {
-    key: 'violet', size: 112, r: 140, phase: 120, period: 3.5 / SPEED, alignX: 0, trail: '167,139,250',
-    className: 'bg-gradient-to-br from-violet-500 to-purple-600 shadow-[0_0_50px_rgba(167,139,250,1)]',
+    key: 'violet', hero: 'ai', orb: 'violet', size: 96, r: 145, phase: 120, period: 3.5 / SPEED, alignX: -84,
+    trail: '139,92,246',
+    className: 'bg-gradient-to-br from-violet-500 to-purple-600 shadow-[0_0_44px_rgba(139,92,246,0.65)]',
   },
 ]
+
+// The page's ground and top washes (index.css :root), so the intro's last
+// frame is the page itself.
+const PAGE_BG = '#f0edfe'
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const prog = (t, a, b) => clamp((t - a) / (b - a))
@@ -46,9 +59,8 @@ const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) 
 const easeOut = (p) => 1 - Math.pow(1 - p, 3)
 const lerp = (a, b, p) => a + (b - a) * p
 
-// Mostly white stars, with the odd violet or sky one.
-const starColor = () =>
-  Math.random() < 0.12 ? (Math.random() < 0.5 ? [196, 181, 253] : [125, 211, 252]) : [255, 255, 255]
+// Mostly violet particles, with the odd sky one.
+const particleColor = () => (Math.random() < 0.3 ? '14,165,233' : '139,92,246')
 
 const pinToTop = () => {
   if (!window.scrollY) return
@@ -77,14 +89,12 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
       return undefined
     }
 
-    const orbs = document.querySelectorAll('[data-intro-logo] [data-orb]')
-
     let W = 0
     let H = 0
     let scale = 1
-    // A random starfield, about one star per 30px square. Random traits are
-    // kept by index, so a re-layout keeps the stars where they were.
-    let starCount = 0
+    // Particles, about one per 45px square; traits kept by index so a
+    // re-layout keeps them where they were.
+    let count = 0
     const traits = []
     const traitsAt = (i) =>
       traits[i] ||
@@ -93,7 +103,7 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
         v: Math.random(),
         z: Math.random(),
         tw: Math.random() * Math.PI * 2,
-        rgb: starColor(),
+        rgb: particleColor(),
       })
 
     const layout = () => {
@@ -104,16 +114,21 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
       canvas.height = Math.round(H * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       scale = clamp(Math.min(W, H) / 560, 0.55, 1)
-      starCount = Math.round((W * H) / 900)
+      count = Math.round((W * H) / 2000)
     }
 
-    const headerTargets = () => {
-      if (orbs.length !== BODIES.length) return null
+    // Where each body lands: the hero's aligned body if it is on screen,
+    // otherwise the header logo orb.
+    const targets = () => {
       const out = {}
-      orbs.forEach((orb) => {
-        const r = orb.getBoundingClientRect()
-        out[orb.dataset.orb] = { x: r.left + r.width / 2, y: r.top + r.height / 2, size: r.width }
-      })
+      for (const b of BODIES) {
+        const hero = document.querySelector(`[data-intro-orbit-body="${b.hero}"]`)
+        const orb = document.querySelector(`[data-intro-logo] [data-orb="${b.orb}"]`)
+        const r = hero?.getBoundingClientRect()
+        const use = r && r.width > 0 && r.bottom > 0 && r.top < H ? r : orb?.getBoundingClientRect()
+        if (!use) return null
+        out[b.key] = { x: use.left + use.width / 2, y: use.top + use.height / 2, size: use.width }
+      }
       return out
     }
 
@@ -125,7 +140,7 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
       ctx.fill()
     }
 
-    const nebula = (x, y, r, rgb, a) => {
+    const glow = (x, y, r, rgb, a) => {
       const g = ctx.createRadialGradient(x, y, 0, x, y, r)
       g.addColorStop(0, `rgba(${rgb},${a})`)
       g.addColorStop(1, `rgba(${rgb},0)`)
@@ -133,33 +148,34 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
       ctx.fillRect(0, 0, W, H)
     }
 
-    const drawSpace = (t, spaceAlpha, fadeIn) => {
+    const drawScene = (t, cover, fadeIn) => {
       ctx.clearRect(0, 0, W, H)
-      if (spaceAlpha > 0) {
-        ctx.globalAlpha = spaceAlpha
-        ctx.fillStyle = '#05070f'
-        ctx.fillRect(0, 0, W, H)
-        nebula(W * 0.22 + t * 8, H * 0.3, Math.max(W, H) * 0.55, '139,92,246', 0.22)
-        nebula(W * 0.82 - t * 8, H * 0.72, Math.max(W, H) * 0.5, '14,165,233', 0.18)
-        nebula(W * 0.5, H * 0.5, Math.min(W, H) * 0.45, '167,139,250', 0.08)
-        ctx.globalAlpha = 1
-      }
+      if (cover <= 0) return
+      ctx.globalAlpha = cover
+      // The page's own ground and top washes, plus a soft light at the centre
+      // where the bodies dance.
+      ctx.fillStyle = PAGE_BG
+      ctx.fillRect(0, 0, W, H)
+      glow(W * 0.1, -H * 0.1, Math.max(W, H) * 0.7, '167,139,250', 0.22)
+      glow(W * 0.9, H * 0.1, Math.max(W, H) * 0.55, '14,165,233', 0.12)
+      glow(W / 2, H / 2, Math.min(W, H) * 0.55, '167,139,250', 0.18 * fadeIn)
+      ctx.globalAlpha = 1
 
-      // Stars twinkle and drift, and fade out with the space behind them.
-      for (let i = 0; i < starCount; i++) {
+      // Particles drift and twinkle, and fade with the cover.
+      for (let i = 0; i < count; i++) {
         const s = traitsAt(i)
-        const drift = t * s.z * 10 // slow parallax
-        const a = (0.35 + 0.65 * s.z) * (0.65 + 0.35 * Math.sin(t * (2 + s.z * 4) + s.tw)) * fadeIn * spaceAlpha
-        dot(s.u * W - drift, s.v * H, 0.5 + s.z * 1.3, a, s.rgb)
+        const drift = t * (4 + s.z * 10)
+        const a = (0.15 + 0.35 * s.z) * (0.7 + 0.3 * Math.sin(t * (1.5 + s.z * 3) + s.tw)) * fadeIn * cover
+        dot(((s.u * W - drift) % W + W) % W, s.v * H, 0.8 + s.z * 1.6, a, s.rgb)
       }
     }
 
     const orbitPos = (b, t) => {
       const ang = ((b.phase + (t / b.period) * 360) * Math.PI) / 180
-      return { x: W / 2 + Math.cos(ang) * b.r * scale, y: H / 2 + Math.sin(ang) * b.r * scale }
+      return { x: W / 2 + Math.cos(ang) * b.r * scale, y: H / 2 + Math.sin(ang) * b.r * scale * 0.85 }
     }
 
-    const bodyState = (b, t, targets) => {
+    const bodyState = (b, t, tg) => {
       const pAlign = easeInOut(prog(t, T.alignStart, T.alignEnd))
       const o = orbitPos(b, t)
       const aligned = { x: W / 2 + b.alignX * scale, y: H / 2 }
@@ -167,35 +183,33 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
       let y = lerp(o.y, aligned.y, pAlign)
       let size = b.size * scale
       const pf = easeInOut(prog(t, T.flyStart, T.flyEnd))
-      const tg = targets && targets[b.key]
-      if (pf > 0 && tg) {
-        // Quadratic bezier up and over into the header.
-        const c = { x: lerp(aligned.x, tg.x, 0.35), y: Math.min(aligned.y, tg.y) - H * 0.08 }
+      const target = tg && tg[b.key]
+      if (pf > 0 && target) {
+        // A gentle arc from the centre to the landing spot.
+        const c = { x: lerp(aligned.x, target.x, 0.5), y: lerp(aligned.y, target.y, 0.5) - H * 0.06 }
         const u = 1 - pf
-        x = u * u * aligned.x + 2 * u * pf * c.x + pf * pf * tg.x
-        y = u * u * aligned.y + 2 * u * pf * c.y + pf * pf * tg.y
-        size = lerp(size, tg.size, pf)
+        x = u * u * aligned.x + 2 * u * pf * c.x + pf * pf * target.x
+        y = u * u * aligned.y + 2 * u * pf * c.y + pf * pf * target.y
+        size = lerp(size, target.size, pf)
       }
       return { x, y, size }
     }
 
     const drawTrails = (t, alpha) => {
       if (alpha <= 0) return
-      ctx.globalCompositeOperation = 'lighter'
-      const steps = 16
+      const steps = 14
       for (const b of BODIES) {
         for (let i = steps; i >= 1; i--) {
-          const tt = t - i * 0.01
+          const tt = t - i * 0.012
           if (tt < 0) continue
           const p = bodyState(b, tt, null)
           const k = 1 - i / steps
-          ctx.fillStyle = `rgba(${b.trail},${0.16 * k * alpha})`
+          ctx.fillStyle = `rgba(${b.trail},${0.1 * k * alpha})`
           ctx.beginPath()
           ctx.arc(p.x, p.y, ((b.size * scale) / 2) * (0.35 + 0.55 * k), 0, Math.PI * 2)
           ctx.fill()
         }
       }
-      ctx.globalCompositeOperation = 'source-over'
     }
 
     let raf = 0
@@ -213,23 +227,23 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
         pinToTop()
         layout()
       }
-      const targets = headerTargets()
+      const tg = targets()
       const fadeIn = easeOut(prog(t, 0, T.fadeIn))
 
-      drawSpace(t, 1 - easeInOut(prog(t, T.flyStart, T.flyEnd)), fadeIn)
+      drawScene(t, 1 - easeInOut(prog(t, T.flyStart, T.flyEnd)), fadeIn)
       drawTrails(Math.min(t, T.alignEnd), (1 - prog(t, T.alignStart + 0.15, T.alignEnd)) * fadeIn)
 
       for (const b of BODIES) {
-        const s = bodyState(b, t, targets)
+        const s = bodyState(b, t, tg)
         const el = bodyRefs.current[b.key]
         el.style.width = el.style.height = `${s.size}px`
         el.style.transform = `translate(${s.x - s.size / 2}px, ${s.y - s.size / 2}px) scale(${0.3 + 0.7 * fadeIn})`
         el.style.opacity = fadeIn
       }
 
-      const pFlash = prog(t, T.alignEnd - 0.1, T.alignEnd + 0.35)
+      const pFlash = prog(t, T.alignEnd - 0.1, T.alignEnd + 0.4)
       flash.style.transform = `translate(${W / 2}px, ${H / 2}px) scale(${0.4 + pFlash * 0.9})`
-      flash.style.opacity = pFlash > 0 && pFlash < 1 ? Math.sin(Math.PI * pFlash) * 0.9 : 0
+      flash.style.opacity = pFlash > 0 && pFlash < 1 ? Math.sin(Math.PI * pFlash) * 0.7 : 0
 
       if (!started) {
         started = true
@@ -279,7 +293,7 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
       <div
         ref={flashRef}
         className="pointer-events-none absolute left-0 top-0 -ml-[300px] -mt-[300px] size-[600px] rounded-full opacity-0"
-        style={{ background: 'radial-gradient(circle, rgba(196,181,253,.55), rgba(56,189,248,.18) 35%, transparent 65%)' }}
+        style={{ background: 'radial-gradient(circle, rgba(167,139,250,.5), rgba(56,189,248,.2) 35%, transparent 65%)' }}
       />
       {BODIES.map((b) => (
         <div

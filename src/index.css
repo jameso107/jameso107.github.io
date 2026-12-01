@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* Homepage intro: index.html adds this class before first paint on a first
-   visit, so the prerendered page sits under a cover in the intro's deep-space
+   visit, so the prerendered page sits under a cover in the page's own violet-mist
    colour until the opening animation has drawn its first frame. HomePage.jsx
    removes it. */
 html.intro-pending body::after {
@@ -11,15 +11,27 @@ html.intro-pending body::after {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: #05070f;
+  background: #f0edfe;
 }
 
 /* While the intro plays (classes on .site-shell, set by HomePage.jsx) the
    header logo, header text and hero copy are hidden. The animation flies its bodies onto
    the logo and fades its starfield away to the page, then the real logo
    appears in their place. */
-.intro-playing [data-intro-logo] {
+.intro-playing [data-intro-logo],
+.intro-playing [data-intro-orbit-body] {
   visibility: hidden;
+}
+
+/* The opening lands its bodies on the hero's aligned bodies; the orbit
+   tracks and the header logo then fade in around them. */
+.intro-playing [data-intro-orbit-tracks] {
+  opacity: 0;
+}
+
+.intro-done [data-intro-orbit-tracks],
+.intro-done [data-intro-logo] {
+  animation: intro-fade-in 0.9s ease both;
 }
 
 .intro-playing [data-intro-fade] {

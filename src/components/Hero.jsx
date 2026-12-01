@@ -57,10 +57,10 @@ export default function Hero() {
             <StarBorder
               as="a"
               href={START_PROJECT_HREF}
-              color="#a78bfa"
+              color="#4c1d95"
               speed="5s"
               thickness={2}
-              className="hover:scale-105 transition-transform duration-300 shadow-xl shadow-violet-500/30 hover:shadow-violet-500/50"
+              className="bg-gradient-to-b from-violet-500 to-[#2e1065] hover:scale-105 transition-[transform,box-shadow] duration-300 shadow-[0_16px_30px_-10px_rgba(46,16,101,0.75)] hover:shadow-[0_22px_38px_-12px_rgba(46,16,101,0.85)]"
               innerClassName="bg-gradient-to-r from-violet-500 to-purple-600 text-white font-semibold py-4 px-7 text-base"
             >
               Start a project

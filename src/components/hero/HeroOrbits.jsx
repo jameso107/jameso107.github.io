@@ -26,23 +26,40 @@ const BODIES = [
 ]
 const HOLD_MS = 2600 // aligned after load, before the orbit begins
 const CONVERGE_DELAY_MS = 500
+const OPENING_MS = 2400 // length of the homepage opening animation
 
-// Bounding box of the hero copy, using the text itself for the headline (its
-// box is wider than its words) and the children of flex rows.
+// How far an element is currently slid down by reveal animations (its own
+// transform and its ancestors' up to the section). Subtracting it measures
+// the copy where it will rest, so the tracks and the aligned spot don't move
+// when the copy finishes rising in (the opening animation lands on that spot
+// while the copy is still rising).
+function slideY(el, section) {
+  let y = 0
+  for (let n = el; n && n !== section; n = n.parentElement) {
+    const tf = getComputedStyle(n).transform
+    if (tf && tf !== 'none') y += new DOMMatrixReadOnly(tf).m42
+  }
+  return y
+}
+
+// Bounding box of the hero copy at rest, using the text itself for the
+// headline (its box is wider than its words) and the children of flex rows.
 function copyBounds(section) {
   const s = section.getBoundingClientRect()
   let l = Infinity
   let t = Infinity
   let r = -Infinity
   let b = -Infinity
+  let dy = 0
   const add = (rect) => {
     if (!rect.width || !rect.height) return
     l = Math.min(l, rect.left)
-    t = Math.min(t, rect.top)
+    t = Math.min(t, rect.top - dy)
     r = Math.max(r, rect.right)
-    b = Math.max(b, rect.bottom)
+    b = Math.max(b, rect.bottom - dy)
   }
   section.querySelectorAll('[data-intro-reveal]').forEach((el) => {
+    dy = slideY(el, section)
     if (el.tagName === 'H1') {
       const range = document.createRange()
       range.selectNodeContents(el)
@@ -96,7 +113,13 @@ export default function HeroOrbits({ sectionRef, focusWord }) {
     let ready = false
     let axisY = 0
     let axisX = 0
-    let align = calm ? 1 : 0
+    // On a first visit the opening animation flies its bodies into these
+    // aligned spots, so start (and stay) aligned until it has landed and
+    // the hold has run; otherwise glide in from spread-out positions.
+    const openingPlays = document.documentElement.classList.contains('intro-pending')
+    const convergeDelay = openingPlays ? 0 : CONVERGE_DELAY_MS
+    const hold = openingPlays ? OPENING_MS + HOLD_MS : HOLD_MS
+    let align = calm || openingPlays ? 1 : 0
     const t0 = performance.now()
     let raf = 0
     let last = 0
@@ -109,8 +132,9 @@ export default function HeroOrbits({ sectionRef, focusWord }) {
       if (!box) return
       // The bodies line up level with the headline, so the axis points at
       // "Aligning AI, people, and your business."
-      const h1 = section.querySelector('[data-hero-word="ai"]')?.getBoundingClientRect()
-      const lineY = h1 ? h1.top + h1.height / 2 - sr.top : (box.t + box.b) / 2
+      const aiWord = section.querySelector('[data-hero-word="ai"]')
+      const h1 = aiWord?.getBoundingClientRect()
+      const lineY = h1 ? h1.top + h1.height / 2 - slideY(aiWord, section) - sr.top : (box.t + box.b) / 2
       // Free space around the copy: the narrower of the two side bands, and
       // the shorter of the bands above and below.
       const side = Math.max(0, Math.min(box.l, sr.width - box.r) - 6)
@@ -164,7 +188,7 @@ export default function HeroOrbits({ sectionRef, focusWord }) {
         st.s = prevFraction * st.len
       })
       axisY = lineY
-      axisX = (h1 ? copyLeftAt(section, lineY + sr.top) : box.l) - sr.left - 20
+      axisX = (h1 ? copyLeftAt(section, h1.top + h1.height / 2) : box.l) - sr.left - 20
       ready = true
     }
 
@@ -176,7 +200,7 @@ export default function HeroOrbits({ sectionRef, focusWord }) {
       // Aligned while the headline introduces itself, while a word is
       // hovered, or always for reduced motion.
       const elapsed = now - t0
-      const intro = elapsed > CONVERGE_DELAY_MS && elapsed < CONVERGE_DELAY_MS + HOLD_MS + 1200
+      const intro = elapsed > convergeDelay && elapsed < convergeDelay + hold + 1200
       const want = calm || intro || focusRef.current ? 1 : 0
       align += (want - align) * (want ? 0.045 : 0.03)
 
@@ -184,7 +208,7 @@ export default function HeroOrbits({ sectionRef, focusWord }) {
       BODIES.forEach((body, i) => {
         const st = state[i]
         if (!st.len) return
-        if (!calm && elapsed > CONVERGE_DELAY_MS + HOLD_MS) {
+        if (!calm && elapsed > convergeDelay + hold) {
           st.s = (st.s + body.speed * dt * (1 - align)) % st.len
         }
         // Shortest way round the loop to the aligned spot.
@@ -242,7 +266,7 @@ export default function HeroOrbits({ sectionRef, focusWord }) {
       <div className="absolute left-1/2 top-1/2 h-[26rem] w-[44rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-syz-violet/15 to-syz-sky-400/10 blur-3xl" />
 
       <div>
-        <svg ref={svgRef} className="absolute inset-0 size-full overflow-visible">
+        <svg ref={svgRef} data-intro-orbit-tracks className="absolute inset-0 size-full overflow-visible">
           {BODIES.map((b, i) => (
             <rect
               key={b.key}
@@ -257,16 +281,19 @@ export default function HeroOrbits({ sectionRef, focusWord }) {
           ))}
         </svg>
         {/* The syzygy axis, drawn while the bodies are lined up */}
-        <div
-          ref={axisRef}
-          className="absolute left-0 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-syz-violet-500/70 to-syz-sky/70 opacity-0"
-        />
+        <div data-intro-orbit-tracks>
+          <div
+            ref={axisRef}
+            className="absolute left-0 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-syz-violet-500/70 to-syz-sky/70 opacity-0"
+          />
+        </div>
         {BODIES.map((b, i) => (
           <div
             key={b.key}
             ref={(el) => {
               bodyRefs.current[i] = el
             }}
+            data-intro-orbit-body={b.key}
             className={`absolute left-0 top-0 rounded-full transition-[box-shadow] duration-500 ${b.cls}`}
             style={{ width: b.size, height: b.size }}
           />
