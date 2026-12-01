@@ -28,7 +28,7 @@ function ArrowIcon({ className = 'w-4 h-4' }) {
 
 function NotFound() {
   return (
-    <div className="gradient min-h-screen text-slate-200 selection:bg-violet-300/30 selection:text-white">
+    <div className="gradient min-h-screen text-slate-800 selection:bg-violet-200 selection:text-slate-900">
       <SEO
         title="Article Not Found"
         description="That article does not exist. Browse all Syzygy insights."
@@ -38,8 +38,8 @@ function NotFound() {
       <Header />
       <section className="pt-32 pb-32">
         <div className="mx-auto max-w-3xl px-6 text-center">
-          <h1 className="text-4xl font-bold text-white mb-4">Article not found</h1>
-          <p className="text-slate-400 mb-8">The article you are looking for does not exist or has moved.</p>
+          <h1 className="text-4xl font-bold text-slate-900 mb-4">Article not found</h1>
+          <p className="text-slate-500 mb-8">The article you are looking for does not exist or has moved.</p>
           <Link
             to="/insights/"
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 px-6 py-3 font-semibold text-white hover:from-violet-600 hover:to-purple-700 transition-all duration-300"
@@ -94,7 +94,7 @@ export default function InsightPage() {
   )
 
   return (
-    <div className="gradient min-h-screen text-slate-200 selection:bg-violet-300/30 selection:text-white">
+    <div className="gradient min-h-screen text-slate-800 selection:bg-violet-200 selection:text-slate-900">
       <SEO {...meta} structuredData={structuredData} />
       <Header />
       <main>
@@ -109,7 +109,7 @@ export default function InsightPage() {
             <nav aria-label="Breadcrumb" className="animate-reveal mb-8">
               <Link
                 to="/insights/"
-                className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-violet-300 transition-colors duration-300"
+                className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-violet-700 transition-colors duration-300"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4" aria-hidden="true">
                   <path d="M19 12H5M12 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
@@ -120,16 +120,16 @@ export default function InsightPage() {
 
             {/* Article header */}
             <header className="animate-reveal" style={{ animationDelay: '0.05s' }}>
-              <div className="text-xs font-mono uppercase tracking-[0.2em] text-violet-300 mb-5">{article.category}</div>
-              <h1 className="text-4xl md:text-5xl lg:text-[3.4rem] font-extrabold leading-[1.1] text-white tracking-tight">
+              <div className="text-xs font-mono uppercase tracking-[0.2em] text-violet-700 mb-5">{article.category}</div>
+              <h1 className="text-4xl md:text-5xl lg:text-[3.4rem] font-extrabold leading-[1.1] text-slate-900 tracking-tight">
                 {article.title}
               </h1>
-              <p className="mt-6 text-xl md:text-2xl text-slate-300/90 leading-relaxed">{article.dek}</p>
-              <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-400">
+              <p className="mt-6 text-xl md:text-2xl text-slate-600 leading-relaxed">{article.dek}</p>
+              <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-500">
                 <span>{article.readingMinutes} min read</span>
                 <span aria-hidden="true">·</span>
                 <span>
-                  By <span className="text-slate-200">{author.name}</span>
+                  By <span className="text-slate-800">{author.name}</span>
                 </span>
               </div>
               <div className="mt-8 h-1 w-24 rounded-full bg-gradient-to-r from-violet-400 to-sky-400"></div>
@@ -138,15 +138,15 @@ export default function InsightPage() {
             {/* Key takeaways */}
             <aside
               aria-labelledby="key-takeaways"
-              className="mt-12 rounded-3xl border border-violet-400/25 bg-gradient-to-br from-violet-500/15 via-white/5 to-sky-500/10 p-7 md:p-8 animate-reveal"
+              className="mt-12 rounded-3xl border border-violet-400/25 bg-gradient-to-br from-violet-500/15 via-white/70 to-sky-500/10 p-7 md:p-8 animate-reveal"
               style={{ animationDelay: '0.1s' }}
             >
-              <h2 id="key-takeaways" className="text-sm font-mono uppercase tracking-[0.2em] text-violet-200 mb-5">
+              <h2 id="key-takeaways" className="text-sm font-mono uppercase tracking-[0.2em] text-violet-700 mb-5">
                 Key takeaways
               </h2>
               <ul className="space-y-3">
                 {article.keyTakeaways.map((item) => (
-                  <li key={item} className="flex gap-3 text-slate-100 leading-relaxed">
+                  <li key={item} className="flex gap-3 text-slate-900 leading-relaxed">
                     <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-gradient-to-r from-violet-400 to-sky-400"></span>
                     <span>{item}</span>
                   </li>
@@ -168,13 +168,13 @@ export default function InsightPage() {
             {/* CTA */}
             <section
               aria-labelledby="article-cta"
-              className="mt-8 rounded-3xl bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 p-8 md:p-10 animate-reveal"
+              className="mt-8 rounded-3xl bg-gradient-to-br from-white to-white/60 backdrop-blur-sm border border-slate-200 p-8 md:p-10 animate-reveal"
             >
-              <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-400 mb-3">{service.title}</div>
-              <h2 id="article-cta" className="text-2xl md:text-3xl font-bold text-white mb-4">
+              <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500 mb-3">{service.title}</div>
+              <h2 id="article-cta" className="text-2xl md:text-3xl font-bold text-slate-900 mb-4">
                 {article.cta.heading}
               </h2>
-              <p className="text-slate-300/90 leading-relaxed mb-8">{article.cta.body}</p>
+              <p className="text-slate-600 leading-relaxed mb-8">{article.cta.body}</p>
               <div className="flex flex-wrap items-center gap-4">
                 <a
                   href={START_PROJECT_HREF}
@@ -185,7 +185,7 @@ export default function InsightPage() {
                 </a>
                 <Link
                   to={serviceUrl(service.id)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3 font-medium text-slate-200 hover:border-white/25 hover:bg-white/10 transition-all duration-300"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white/70 px-6 py-3 font-medium text-slate-800 hover:border-slate-300 hover:bg-slate-100 transition-all duration-300"
                 >
                   About {service.title}
                 </Link>
@@ -198,7 +198,7 @@ export default function InsightPage() {
         {related.length > 0 && (
           <section aria-labelledby="related-articles" className="pb-24">
             <div className="mx-auto max-w-7xl px-6">
-              <h2 id="related-articles" className="text-2xl md:text-3xl font-extrabold text-white mb-8 animate-reveal">
+              <h2 id="related-articles" className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-8 animate-reveal">
                 Related articles
               </h2>
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -213,29 +213,29 @@ export default function InsightPage() {
         {/* Author */}
         <section aria-labelledby="about-the-author" className="pb-32">
           <div className="mx-auto max-w-3xl px-6">
-            <div className="rounded-3xl border border-white/10 bg-white/5 p-7 md:p-8 flex flex-col sm:flex-row gap-6 items-start animate-reveal">
+            <div className="rounded-3xl border border-slate-200 bg-white/70 p-7 md:p-8 flex flex-col sm:flex-row gap-6 items-start animate-reveal">
               <img
                 src={author.image}
                 alt={author.name}
                 width="80"
                 height="80"
                 loading="lazy"
-                className="w-20 h-20 rounded-full object-cover border-2 border-white/20 shrink-0"
+                className="w-20 h-20 rounded-full object-cover border-2 border-slate-300 shrink-0"
               />
               <div>
-                <h2 id="about-the-author" className="text-xs font-mono uppercase tracking-[0.2em] text-slate-400 mb-2">
+                <h2 id="about-the-author" className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500 mb-2">
                   About the author
                 </h2>
-                <div className="text-xl font-bold text-white">{author.name}</div>
-                <div className="text-sm text-violet-300 mb-3">{author.role}</div>
-                <p className="text-sm text-slate-300/90 leading-relaxed mb-4">
+                <div className="text-xl font-bold text-slate-900">{author.name}</div>
+                <div className="text-sm text-violet-700 mb-3">{author.role}</div>
+                <p className="text-sm text-slate-600 leading-relaxed mb-4">
                   James founded Syzygy to bring AI-led operations consulting to small and mid-sized businesses across the Midwest and beyond.
                 </p>
                 <a
                   href={author.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm text-slate-300 hover:text-violet-300 transition-colors duration-300"
+                  className="inline-flex items-center gap-2 text-sm text-slate-600 hover:text-violet-700 transition-colors duration-300"
                 >
                   <LinkedInIcon />
                   Connect on LinkedIn

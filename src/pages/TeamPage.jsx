@@ -23,7 +23,7 @@ export default function TeamPage() {
       description: 'Driving research initiatives and staying at the forefront of AI technology and innovation.',
       image: '/christian.jpg',
       linkedin: 'https://www.linkedin.com/in/christian-reinhardt-186b7428a/',
-      gradient: 'from-sky-400 to-blue-500'
+      gradient: 'from-sky-600 to-blue-500'
     },
     {
       name: 'Hannah TerHaar',
@@ -31,7 +31,7 @@ export default function TeamPage() {
       description: 'Shaping our brand and connecting with clients to communicate the value of AI alignment.',
       image: '/hannah.jpg',
       linkedin: 'https://www.linkedin.com/in/hannahterhaar/',
-      gradient: 'from-cyan-400 to-blue-500'
+      gradient: 'from-cyan-600 to-blue-500'
     },
     {
       name: 'Ethan Franklin',
@@ -79,7 +79,7 @@ export default function TeamPage() {
       description: 'Mapping client workflows and turning them into ROI-backed recommendations for where AI can help.',
       image: '/erin.jpg',
       linkedin: 'https://www.linkedin.com/in/erinjng/',
-      gradient: 'from-teal-400 to-cyan-500'
+      gradient: 'from-teal-600 to-cyan-500'
     },
     {
       name: 'Andrew Hernandez',
@@ -141,11 +141,11 @@ export default function TeamPage() {
   )
 
   return (
-    <div className="gradient min-h-screen text-slate-200 selection:bg-violet-300/30 selection:text-white">
+    <div className="gradient min-h-screen text-slate-800 selection:bg-violet-200 selection:text-slate-900">
       <SEO {...routeMeta['/team']} structuredData={structuredData} />
       <Header />
       <main>
-      <section className="pt-32 pb-32 relative overflow-hidden">
+      <section className="pt-32 pb-32 relative overflow-x-clip">
         {/* Background effects */}
         <div className="absolute inset-0 -z-10">
           <div className="absolute top-0 left-1/4 h-96 w-96 rounded-full blur-3xl bg-violet-500/20"></div>
@@ -157,7 +157,7 @@ export default function TeamPage() {
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4">
               Our Team
             </h1>
-            <p className="text-lg text-slate-300/90 max-w-2xl mx-auto">
+            <p className="text-lg text-slate-600 max-w-2xl mx-auto">
               Meet the University of Michigan experts behind Syzygy. We may be young, but we know AI.
             </p>
           </div>
@@ -167,7 +167,7 @@ export default function TeamPage() {
               <SpotlightCard
                 key={member.name}
                 spotlightColor="rgba(167, 139, 250, 0.18)"
-                className="group w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.334rem)] rounded-3xl bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm p-6 border border-white/10 hover:border-white/20 transition-all duration-500 hover:scale-105 hover:shadow-2xl animate-reveal overflow-hidden"
+                className="group w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.334rem)] rounded-3xl bg-gradient-to-br from-white to-white/60 backdrop-blur-sm p-6 border border-slate-200 hover:border-slate-300 transition-all duration-500 hover:scale-105 hover:shadow-2xl animate-reveal overflow-hidden"
                 style={{ animationDelay: `${idx * 0.1}s` }}
               >
                 {/* Gradient glow */}
@@ -179,7 +179,7 @@ export default function TeamPage() {
                     <img
                       src={member.image}
                       alt={`${member.name}, ${member.role} at Syzygy`}
-                      className="w-32 h-32 rounded-full object-cover border-2 border-white/20 group-hover:border-white/40 transition-all duration-300"
+                      className="w-32 h-32 rounded-full object-cover border-2 border-slate-300 group-hover:border-violet-300 transition-all duration-300"
                       onError={(e) => {
                         // Fallback to a placeholder if image fails to load
                         e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=a78bfa&color=fff&size=128`
@@ -188,15 +188,15 @@ export default function TeamPage() {
                   </div>
                   
                   {/* Name and Role */}
-                  <h3 className="text-xl font-bold text-white mb-1 group-hover:text-violet-300 transition-colors duration-300">
+                  <h3 className="text-xl font-bold text-slate-900 mb-1 group-hover:text-violet-700 transition-colors duration-300">
                     {member.name}
                   </h3>
-                  <div className="text-sm font-semibold mb-3 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                  <div className="text-sm font-semibold mb-3 bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">
                     {member.role}
                   </div>
                   
                   {/* Description */}
-                  <p className="text-sm text-slate-400 leading-relaxed mb-4">
+                  <p className="text-sm text-slate-500 leading-relaxed mb-4">
                     {member.description}
                   </p>
                   
@@ -206,7 +206,7 @@ export default function TeamPage() {
                       href={member.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-violet-400 transition-colors duration-300"
+                      className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-violet-600 transition-colors duration-300"
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
                         <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
@@ -223,7 +223,7 @@ export default function TeamPage() {
           <div className="mt-14 text-center animate-reveal" style={{ animationDelay: '0.2s' }}>
             <Link
               to="/careers/"
-              className="group inline-flex items-center gap-2 text-slate-400 transition-colors duration-300 hover:text-violet-300"
+              className="group inline-flex items-center gap-2 text-slate-500 transition-colors duration-300 hover:text-violet-700"
             >
               <span className="relative flex size-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-violet-400 opacity-75"></span>
@@ -249,8 +249,8 @@ export default function TeamPage() {
       <section className="pb-24 -mt-12 relative">
         <div className="mx-auto max-w-7xl px-6">
           <div className="text-center mb-10 animate-reveal">
-            <h2 className="text-2xl md:text-3xl font-bold text-white/90">
-              Companies We <span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Come From</span>
+            <h2 className="text-2xl md:text-3xl font-bold text-slate-800">
+              Companies We <span className="bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">Come From</span>
             </h2>
           </div>
           <div className="animate-reveal" style={{ animationDelay: '0.1s' }}>
@@ -263,7 +263,7 @@ export default function TeamPage() {
               pauseOnHover
               scaleOnHover
               fadeOut
-              fadeOutColor="#0b1020"
+              fadeOutColor="var(--page-bg-end)"
               ariaLabel="Companies we come from"
             />
           </div>

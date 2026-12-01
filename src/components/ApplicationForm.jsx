@@ -11,8 +11,8 @@ const MAX_FILE_BYTES = 10 * 1024 * 1024
 const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx', 'txt', 'rtf']
 
 const inputClass =
-  'w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-white placeholder-slate-500 ' +
-  'outline-none transition-all duration-200 focus:border-violet-400/60 focus:bg-white/[0.07] ' +
+  'w-full rounded-xl bg-white/70 border border-slate-200 px-4 py-3 text-slate-900 placeholder-slate-400 ' +
+  'outline-none transition-all duration-200 focus:border-violet-400/60 focus:bg-white ' +
   'focus:ring-2 focus:ring-violet-500/20 disabled:opacity-50'
 
 function formatBytes(size) {
@@ -29,13 +29,13 @@ function extensionOf(name) {
 function Field({ label, htmlFor, required, error, hint, children }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-300 mb-2">
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-600 mb-2">
         {label}
-        {required && <span className="text-violet-400 ml-1">*</span>}
+        {required && <span className="text-violet-600 ml-1">*</span>}
       </label>
       {children}
       {error ? (
-        <p id={`${htmlFor}-error`} className="mt-1.5 text-sm text-rose-400">
+        <p id={`${htmlFor}-error`} className="mt-1.5 text-sm text-rose-600">
           {error}
         </p>
       ) : hint ? (
@@ -168,17 +168,17 @@ export default function ApplicationForm({ defaultRole }) {
 
   if (status === 'success') {
     return (
-      <div className="rounded-3xl bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm p-10 border border-white/10 text-center animate-reveal">
+      <div className="rounded-3xl bg-gradient-to-br from-white to-white/60 backdrop-blur-sm p-10 border border-slate-200 text-center animate-reveal">
         <div className="mx-auto mb-6 flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-purple-600 shadow-lg shadow-violet-500/30">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="size-8 text-white">
             <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
-        <h3 className="text-2xl md:text-3xl font-bold text-white mb-3">Application received</h3>
-        <p className="text-slate-300/90 max-w-lg mx-auto leading-relaxed">
+        <h3 className="text-2xl md:text-3xl font-bold text-slate-900 mb-3">Application received</h3>
+        <p className="text-slate-600 max-w-lg mx-auto leading-relaxed">
           Thanks for applying, {values.full_name.split(' ')[0]}. We read every application. If
           there&apos;s a fit, we&apos;ll reach out at{' '}
-          <span className="text-violet-300">{values.email}</span>.
+          <span className="text-violet-700">{values.email}</span>.
         </p>
       </div>
     )
@@ -190,7 +190,7 @@ export default function ApplicationForm({ defaultRole }) {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-3xl bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm p-6 md:p-10 border border-white/10"
+      className="rounded-3xl bg-gradient-to-br from-white to-white/60 backdrop-blur-sm p-6 md:p-10 border border-slate-200"
     >
       {/* Honeypot: off-screen, not hidden, so bots that read styles still fill it. */}
       <div aria-hidden="true" className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden">
@@ -281,7 +281,7 @@ export default function ApplicationForm({ defaultRole }) {
               className={`${inputClass} appearance-none pr-12`}
             >
               {roleOptions.map((role) => (
-                <option key={role} value={role} className="bg-[#0b1020] text-white">
+                <option key={role} value={role} className="bg-white text-slate-900">
                   {role}
                 </option>
               ))}
@@ -292,7 +292,7 @@ export default function ApplicationForm({ defaultRole }) {
               stroke="currentColor"
               strokeWidth="2"
               aria-hidden="true"
-              className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-slate-500"
             >
               <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -347,27 +347,27 @@ export default function ApplicationForm({ defaultRole }) {
 
       {/* Resume dropzone */}
       <div className="mt-6">
-        <span className="block text-sm font-medium text-slate-300 mb-2">
-          Resume<span className="text-violet-400 ml-1">*</span>
+        <span className="block text-sm font-medium text-slate-600 mb-2">
+          Resume<span className="text-violet-600 ml-1">*</span>
         </span>
 
         {file ? (
           <div className="flex items-center gap-4 rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 py-4">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-violet-500/20">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5 text-violet-300">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5 text-violet-700">
                 <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M14 2v6h6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
             <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-medium text-white">{file.name}</div>
-              <div className="text-xs text-slate-400">{formatBytes(file.size)}</div>
+              <div className="truncate text-sm font-medium text-slate-900">{file.name}</div>
+              <div className="text-xs text-slate-500">{formatBytes(file.size)}</div>
             </div>
             <button
               type="button"
               onClick={clearFile}
               disabled={busy}
-              className="shrink-0 rounded-lg px-3 py-1.5 text-sm text-slate-400 transition-colors duration-200 hover:bg-white/5 hover:text-white disabled:opacity-50"
+              className="shrink-0 rounded-lg px-3 py-1.5 text-sm text-slate-500 transition-colors duration-200 hover:bg-slate-100 hover:text-violet-700 disabled:opacity-50"
             >
               Remove
             </button>
@@ -384,15 +384,15 @@ export default function ApplicationForm({ defaultRole }) {
             className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-6 py-10 text-center transition-all duration-200 ${
               dragging
                 ? 'border-violet-400/70 bg-violet-500/10'
-                : 'border-white/15 bg-white/5 hover:border-violet-400/40 hover:bg-white/[0.07]'
+                : 'border-slate-200 bg-white/70 hover:border-violet-400/40 hover:bg-white'
             }`}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="mb-3 size-8 text-slate-400">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="mb-3 size-8 text-slate-500">
               <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" strokeLinecap="round" strokeLinejoin="round" />
               <path d="M7 10l5-5 5 5M12 5v12" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <span className="text-sm text-slate-300">
-              <span className="font-semibold text-violet-300">Click to upload</span> or drag and drop
+            <span className="text-sm text-slate-600">
+              <span className="font-semibold text-violet-700">Click to upload</span> or drag and drop
             </span>
             <span className="mt-1 text-xs text-slate-500">PDF, DOC, DOCX, TXT, or RTF &middot; up to 10 MB</span>
           </label>
@@ -411,7 +411,7 @@ export default function ApplicationForm({ defaultRole }) {
           aria-describedby={errors.resume ? 'resume-error' : undefined}
         />
         {errors.resume && (
-          <p id="resume-error" className="mt-1.5 text-sm text-rose-400">
+          <p id="resume-error" className="mt-1.5 text-sm text-rose-600">
             {errors.resume}
           </p>
         )}
@@ -453,7 +453,7 @@ export default function ApplicationForm({ defaultRole }) {
       {submitError && (
         <div
           role="alert"
-          className="mt-6 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+          className="mt-6 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700"
         >
           {submitError}
         </div>

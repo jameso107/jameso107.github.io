@@ -5,7 +5,6 @@ import Hero from '../components/Hero'
 import Definition from '../components/Definition'
 import Services from '../components/Services'
 import Results from '../components/Results'
-import InsightsStrip from '../components/InsightsStrip'
 import FAQ from '../components/FAQ'
 import Contact from '../components/Contact'
 import Footer from '../components/Footer'
@@ -45,7 +44,7 @@ const releaseIntro = () => {
 // Intro phase → classes on .site-shell, which the intro rules in index.css key
 // off. 'off' is the server render, repeat visits and reduced motion; a first
 // visit runs 'playing' → 'revealed' (hero copy rises in) → 'done' (the header
-// logo and hero grid take over from the animation at the same pixels).
+// logo takes over from the animation at the same pixels).
 const SHELL_CLASS = {
   off: 'animate-reveal',
   playing: 'intro-playing',
@@ -92,7 +91,7 @@ export default function HomePage() {
   )
 
   return (
-    <div className="gradient min-h-screen text-slate-200 selection:bg-violet-300/30 selection:text-white">
+    <div className="gradient min-h-screen text-slate-800 selection:bg-violet-200 selection:text-slate-900">
       <SEO {...routeMeta['/']} structuredData={structuredData} />
       {(intro === 'playing' || intro === 'revealed') && (
         <OpeningAnimation onStart={releaseIntro} onReveal={handleReveal} onComplete={handleComplete} />
@@ -106,7 +105,6 @@ export default function HomePage() {
           <Definition />
           <Services />
           <Results />
-          <InsightsStrip />
           <FAQ items={homeFaq} />
           <Contact />
         </main>

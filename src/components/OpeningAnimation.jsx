@@ -1,18 +1,17 @@
 import { useEffect, useRef } from 'react'
-import { HERO_GRID, HERO_GRID_OPACITY, gridDotCenters, heroGridGap, isCoarsePointer } from './heroGrid'
 
 // Deep space → the three bodies orbit fast → they snap into a syzygy with a
-// flash → the aligned logo flies into the header while the starfield settles
-// onto the hero's dot grid. About 2.1s; a click skips ahead to the alignment so
+// flash → the aligned logo flies into the header while deep space fades away
+// to the light page. About 2.1s; a click skips ahead to the alignment so
 // the logo still lands in the corner.
 //
 // Drawn imperatively (a canvas plus three positioned divs) on one rAF loop.
-// While it plays, HomePage hides the header logo and text, the hero copy and
-// the hero grid (the intro rules in index.css), and the callbacks hand over:
+// While it plays, HomePage hides the header logo and text and the hero copy
+// (the intro rules in index.css), and the callbacks hand over:
 //   onStart     the first frame is on screen, so the pre-hydration cover can go
 //   onReveal    the hero copy should start rising in
-//   onComplete  the bodies sit exactly on the header logo and the stars on the
-//               grid dots; swap in the real ones and unmount this. The last
+//   onComplete  the bodies sit exactly on the header logo; swap in the real
+//               one and unmount this. The last
 //               frame stays up until then, so the handoff never shows a gap.
 const T = {
   fadeIn: 0.25,
@@ -20,8 +19,6 @@ const T = {
   alignEnd: 1.2,
   flyStart: 1.3,
   flyEnd: 2.1,
-  starsStart: 1.15, // stars glide into the grid alongside the flight
-  starsEnd: 2.1,
   reveal: 1.8,
 }
 
@@ -35,16 +32,13 @@ const BODIES = [
   },
   {
     key: 'white', size: 80, r: 120, phase: 0, period: 3.0 / SPEED, alignX: -62, trail: '255,255,255',
-    className: 'bg-white shadow-[0_0_40px_rgba(255,255,255,0.9)]',
+    className: 'bg-gradient-to-br from-white to-slate-200 ring-1 ring-slate-400/70 shadow-[0_0_40px_rgba(255,255,255,0.9)]',
   },
   {
     key: 'violet', size: 112, r: 140, phase: 120, period: 3.5 / SPEED, alignX: 0, trail: '167,139,250',
     className: 'bg-gradient-to-br from-violet-500 to-purple-600 shadow-[0_0_50px_rgba(167,139,250,1)]',
   },
 ]
-
-const GRID_RGB = [1, 3, 5].map((i) => parseInt(HERO_GRID.baseColor.slice(i, i + 2), 16))
-const GRID_R = HERO_GRID.dotSize / 2
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const prog = (t, a, b) => clamp((t - a) / (b - a))
@@ -83,27 +77,20 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
       return undefined
     }
 
-    const hero = document.querySelector('[data-intro-hero]')
     const orbs = document.querySelectorAll('[data-intro-logo] [data-orb]')
 
     let W = 0
     let H = 0
     let scale = 1
-    let jitter = 0
-    // One star per on-screen grid dot, scattered around it so it reads as a
-    // random starfield. The strip above the grid (the header) gets extra stars
-    // that simply fade out. Random traits are kept by index, so a re-layout
-    // moves the stars without reshuffling them.
-    let gridDots = []
-    let bandTop = 0
-    let bandCount = 0
-    const gridTraits = []
-    const bandTraits = []
-    const traitsAt = (list, i) =>
-      list[i] ||
-      (list[i] = {
-        u: Math.random() * 2 - 1,
-        v: Math.random() * 2 - 1,
+    // A random starfield, about one star per 30px square. Random traits are
+    // kept by index, so a re-layout keeps the stars where they were.
+    let starCount = 0
+    const traits = []
+    const traitsAt = (i) =>
+      traits[i] ||
+      (traits[i] = {
+        u: Math.random(),
+        v: Math.random(),
         z: Math.random(),
         tw: Math.random() * Math.PI * 2,
         rgb: starColor(),
@@ -117,25 +104,7 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
       canvas.height = Math.round(H * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       scale = clamp(Math.min(W, H) / 560, 0.55, 1)
-
-      const gap = heroGridGap(isCoarsePointer())
-      const cell = HERO_GRID.dotSize + gap
-      jitter = cell * 1.6
-      gridDots = []
-      let top = H
-      if (hero) {
-        const r = hero.getBoundingClientRect()
-        for (const d of gridDotCenters(r.width, r.height, HERO_GRID.dotSize, gap)) {
-          const x = r.left + d.x
-          const y = r.top + d.y
-          if (y > -GRID_R && y < H + GRID_R) {
-            gridDots.push({ x, y })
-            top = Math.min(top, y - GRID_R)
-          }
-        }
-      }
-      bandTop = clamp(top, 0, H)
-      bandCount = Math.round((W * bandTop) / (cell * cell))
+      starCount = Math.round((W * H) / 900)
     }
 
     const headerTargets = () => {
@@ -176,29 +145,12 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
         ctx.globalAlpha = 1
       }
 
-      // Stars → grid dots: position, size, brightness and colour all converge
-      // on what the live grid draws.
-      const p = easeInOut(prog(t, T.starsStart, T.starsEnd))
-      const star = (s) => ({
-        drift: t * s.z * 10, // slow parallax
-        r: 0.5 + s.z * 1.3,
-        a: (0.35 + 0.65 * s.z) * (0.65 + 0.35 * Math.sin(t * (2 + s.z * 4) + s.tw)) * fadeIn,
-      })
-      gridDots.forEach((d, i) => {
-        const s = traitsAt(gridTraits, i)
-        const { drift, r, a } = star(s)
-        dot(
-          lerp(d.x + s.u * jitter - drift, d.x, p),
-          lerp(d.y + s.v * jitter, d.y, p),
-          lerp(r, GRID_R, p),
-          lerp(a, HERO_GRID_OPACITY, p),
-          s.rgb.map((c, k) => Math.round(lerp(c, GRID_RGB[k], p))),
-        )
-      })
-      for (let i = 0; i < bandCount; i++) {
-        const s = traitsAt(bandTraits, i)
-        const { drift, r, a } = star(s)
-        dot(((s.u + 1) / 2) * W - drift, ((s.v + 1) / 2) * bandTop, r, a * (1 - p), s.rgb)
+      // Stars twinkle and drift, and fade out with the space behind them.
+      for (let i = 0; i < starCount; i++) {
+        const s = traitsAt(i)
+        const drift = t * s.z * 10 // slow parallax
+        const a = (0.35 + 0.65 * s.z) * (0.65 + 0.35 * Math.sin(t * (2 + s.z * 4) + s.tw)) * fadeIn * spaceAlpha
+        dot(s.u * W - drift, s.v * H, 0.5 + s.z * 1.3, a, s.rgb)
       }
     }
 
@@ -294,24 +246,18 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
       raf = requestAnimationFrame(frame)
     }
 
-    const skip = (e) => {
-      e.stopPropagation() // the hero grid listens on window for click shockwaves
+    const skip = () => {
       if (skipped) return
       skipped = true
       const now = performance.now()
       if (t0 && (now - t0) / 1000 < T.alignStart) t0 = now - T.alignStart * 1000
     }
-    // Keep the hidden grid still until it's on screen: no pointer glow, no thrown dots.
-    const swallow = (e) => e.stopPropagation()
     // The intro owns the viewport while it plays.
     const block = (e) => e.preventDefault()
 
     root.addEventListener('click', skip)
-    root.addEventListener('mousemove', swallow)
     root.addEventListener('wheel', block, { passive: false })
     root.addEventListener('touchmove', block, { passive: false })
-    const ro = hero && typeof ResizeObserver === 'function' ? new ResizeObserver(() => layout()) : null
-    if (ro) ro.observe(hero)
     window.addEventListener('resize', layout)
 
     pinToTop()
@@ -321,10 +267,8 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
     return () => {
       cancelAnimationFrame(raf)
       root.removeEventListener('click', skip)
-      root.removeEventListener('mousemove', swallow)
       root.removeEventListener('wheel', block)
       root.removeEventListener('touchmove', block)
-      if (ro) ro.disconnect()
       window.removeEventListener('resize', layout)
     }
   }, [onStart, onReveal, onComplete])

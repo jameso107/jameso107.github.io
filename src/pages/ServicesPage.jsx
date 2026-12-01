@@ -20,7 +20,7 @@ export default function ServicesPage() {
   )
 
   return (
-    <div className="gradient min-h-screen text-slate-200 selection:bg-violet-300/30 selection:text-white">
+    <div className="gradient min-h-screen text-slate-800 selection:bg-violet-200 selection:text-slate-900">
       <SEO {...routeMeta['/services']} structuredData={structuredData} />
       <Header />
       <main className="pt-32">
@@ -30,7 +30,7 @@ export default function ServicesPage() {
           heading="Ready to get started with"
           headingHighlight="Syzygy"
           description="No commitment needed, let's talk AI."
-          headingGradient="from-violet-400 to-sky-400"
+          headingGradient="from-violet-600 to-sky-600"
         />
       </main>
       <Footer />

@@ -9,8 +9,8 @@ const LEADS_ENDPOINT =
   import.meta.env.VITE_LEADS_ENDPOINT || 'https://homebase.syzygy.services/api/leads'
 
 const inputClass =
-  'w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-white placeholder-slate-500 ' +
-  'outline-none transition-all duration-200 focus:border-violet-400/60 focus:bg-white/[0.07] ' +
+  'w-full rounded-xl bg-white/70 border border-slate-200 px-4 py-3 text-slate-900 placeholder-slate-400 ' +
+  'outline-none transition-all duration-200 focus:border-violet-400/60 focus:bg-white ' +
   'focus:ring-2 focus:ring-violet-500/20 disabled:opacity-50'
 
 const HOW_HEARD = [
@@ -26,13 +26,13 @@ const HOW_HEARD = [
 function Field({ label, htmlFor, required, error, children }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-300 mb-2">
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-600 mb-2">
         {label}
-        {required && <span className="text-violet-400 ml-1">*</span>}
+        {required && <span className="text-violet-600 ml-1">*</span>}
       </label>
       {children}
       {error ? (
-        <p id={`${htmlFor}-error`} className="mt-1.5 text-sm text-rose-400">
+        <p id={`${htmlFor}-error`} className="mt-1.5 text-sm text-rose-600">
           {error}
         </p>
       ) : null}
@@ -105,16 +105,16 @@ export default function ProjectForm() {
 
   if (status === 'success') {
     return (
-      <div className="rounded-3xl bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm p-10 border border-white/10 text-center">
+      <div className="rounded-3xl bg-gradient-to-br from-white to-white/60 backdrop-blur-sm p-10 border border-slate-200 text-center">
         <div className="mx-auto mb-6 flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-purple-600 shadow-lg shadow-violet-500/30">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="size-8 text-white">
             <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
-        <h3 className="text-2xl md:text-3xl font-bold text-white mb-3">Thanks, {values.name.trim().split(' ')[0]}</h3>
-        <p className="text-slate-300/90 max-w-lg mx-auto leading-relaxed">
+        <h3 className="text-2xl md:text-3xl font-bold text-slate-900 mb-3">Thanks, {values.name.trim().split(' ')[0]}</h3>
+        <p className="text-slate-600 max-w-lg mx-auto leading-relaxed">
           Your note reached us. One of us will reply to{' '}
-          <span className="text-violet-300">{values.email.trim()}</span> within one business day.
+          <span className="text-violet-700">{values.email.trim()}</span> within one business day.
         </p>
       </div>
     )
@@ -126,7 +126,7 @@ export default function ProjectForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-3xl bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm p-6 md:p-10 border border-white/10 text-left"
+      className="rounded-3xl bg-gradient-to-br from-white to-white/60 backdrop-blur-sm p-6 md:p-10 border border-slate-200 text-left"
     >
       <div aria-hidden="true" className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden">
         <label htmlFor="project-website">Leave this field empty</label>
@@ -188,7 +188,7 @@ export default function ProjectForm() {
             disabled={busy}
           >
             {HOW_HEARD.map((option) => (
-              <option key={option} value={option} className="bg-slate-900">
+              <option key={option} value={option} className="bg-white text-slate-900">
                 {option || 'Choose one (optional)'}
               </option>
             ))}
@@ -211,7 +211,7 @@ export default function ProjectForm() {
       </div>
 
       {status === 'error' && submitError ? (
-        <p role="alert" className="mt-5 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+        <p role="alert" className="mt-5 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700">
           {submitError} You can also email{' '}
           <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>
             {CONTACT_EMAIL}

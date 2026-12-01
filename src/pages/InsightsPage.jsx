@@ -25,11 +25,11 @@ export default function InsightsPage() {
   )
 
   return (
-    <div className="gradient min-h-screen text-slate-200 selection:bg-violet-300/30 selection:text-white">
+    <div className="gradient min-h-screen text-slate-800 selection:bg-violet-200 selection:text-slate-900">
       <SEO {...routeMeta['/insights']} structuredData={structuredData} />
       <Header />
       <main>
-        <section className="pt-32 pb-32 relative overflow-hidden">
+        <section className="pt-32 pb-32 relative overflow-x-clip">
           {/* Background effects */}
           <div className="absolute inset-0 -z-10">
             <div className="absolute top-0 left-1/4 h-96 w-96 rounded-full blur-3xl bg-violet-500/20"></div>
@@ -39,15 +39,15 @@ export default function InsightsPage() {
           <div className="mx-auto max-w-7xl px-6">
             <div className="text-center mb-14 animate-reveal">
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4">Insights</h1>
-              <p className="text-lg text-slate-300/90 max-w-2xl mx-auto">
+              <p className="text-lg text-slate-600 max-w-2xl mx-auto">
                 Practical frameworks for owners and operators of small and mid-sized businesses. Free, and written to be used.
               </p>
             </div>
 
             {articles.length === 0 ? (
               <div className="text-center py-20 animate-reveal">
-                <h2 className="text-2xl font-bold text-white mb-3">Articles are on their way</h2>
-                <p className="text-slate-400 max-w-md mx-auto">
+                <h2 className="text-2xl font-bold text-slate-900 mb-3">Articles are on their way</h2>
+                <p className="text-slate-500 max-w-md mx-auto">
                   We are publishing our first set of guides for owners and operators. Check back soon.
                 </p>
               </div>
@@ -61,8 +61,8 @@ export default function InsightsPage() {
                       aria-pressed={category === null}
                       className={`rounded-full border px-4 py-1.5 text-sm transition-all duration-200 ${
                         category === null
-                          ? 'border-violet-400/60 bg-violet-500/20 text-white'
-                          : 'border-white/10 bg-white/5 text-slate-300 hover:border-white/25 hover:text-white'
+                          ? 'border-violet-400/60 bg-violet-500/20 text-slate-900'
+                          : 'border-slate-200 bg-white/70 text-slate-600 hover:border-slate-300 hover:text-violet-700'
                       }`}
                     >
                       All
@@ -75,8 +75,8 @@ export default function InsightsPage() {
                         aria-pressed={category === item}
                         className={`rounded-full border px-4 py-1.5 text-sm transition-all duration-200 ${
                           category === item
-                            ? 'border-violet-400/60 bg-violet-500/20 text-white'
-                            : 'border-white/10 bg-white/5 text-slate-300 hover:border-white/25 hover:text-white'
+                            ? 'border-violet-400/60 bg-violet-500/20 text-slate-900'
+                            : 'border-slate-200 bg-white/70 text-slate-600 hover:border-slate-300 hover:text-violet-700'
                         }`}
                       >
                         {item}

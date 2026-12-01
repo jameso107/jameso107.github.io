@@ -22,7 +22,7 @@ export default function Footer() {
   }, [])
 
   return (
-    <footer className="py-16 border-t border-white/10 relative overflow-hidden">
+    <footer className="py-16 border-t border-slate-200 relative overflow-hidden">
       {/* Background effect */}
       <div className="absolute inset-0 -z-10">
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 h-64 w-64 rounded-full blur-3xl bg-violet-500/10"></div>
@@ -32,8 +32,8 @@ export default function Footer() {
         <div className="flex flex-wrap items-center justify-between gap-8">
           <div className="flex items-center gap-3">
             <Logo size="sm" />
-            <span className="text-slate-400">
-              © {year} <span className="font-semibold text-white">{LEGAL_NAME}</span>
+            <span className="text-slate-500">
+              © {year} <span className="font-semibold text-slate-900">{LEGAL_NAME}</span>
             </span>
           </div>
 
@@ -42,20 +42,20 @@ export default function Footer() {
               <Link
                 key={link.to}
                 to={link.to}
-                className="text-slate-400 hover:text-white transition-colors duration-200"
+                className="text-slate-500 hover:text-violet-700 transition-colors duration-200"
               >
                 {link.label}
               </Link>
             ))}
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="text-slate-400 hover:text-white transition-colors duration-200"
+              className="text-slate-500 hover:text-violet-700 transition-colors duration-200"
             >
               Contact
             </a>
             <a
               href={PHONE_TEL_HREF}
-              className="text-slate-400 hover:text-white transition-colors duration-200 whitespace-nowrap"
+              className="text-slate-500 hover:text-violet-700 transition-colors duration-200 whitespace-nowrap"
             >
               {PHONE_DISPLAY}
             </a>

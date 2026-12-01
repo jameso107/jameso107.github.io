@@ -18,7 +18,7 @@ export default function CaseStudiesPage() {
   )
 
   return (
-    <div className="gradient min-h-screen text-slate-200 selection:bg-violet-300/30 selection:text-white">
+    <div className="gradient min-h-screen text-slate-800 selection:bg-violet-200 selection:text-slate-900">
       <SEO {...routeMeta['/case-studies']} structuredData={structuredData} />
       <Header />
       <main className="pt-32">
@@ -27,7 +27,7 @@ export default function CaseStudiesPage() {
           heading="Ready to see similar"
           headingHighlight="results for your business"
           description="No commitment needed, let's talk AI."
-          headingGradient="from-violet-400 to-sky-400"
+          headingGradient="from-violet-600 to-sky-600"
         />
       </main>
       <Footer />

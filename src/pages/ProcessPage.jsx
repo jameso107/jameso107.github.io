@@ -54,7 +54,7 @@ export default function ProcessPage() {
       title: 'Design and Prototype',
       subtitle: 'Design',
       description: 'Spec the UX, retrieval strategy, evaluation plan, and success metrics to unlock real value for your business. Your dreams are translated into real code.',
-      gradient: 'from-sky-400 to-blue-500',
+      gradient: 'from-sky-600 to-blue-500',
       timeline: '4-6 weeks',
       deliverables: [
         'Working prototype or pilot',
@@ -91,7 +91,7 @@ export default function ProcessPage() {
       title: 'Build and Implement',
       subtitle: 'Build',
       description: 'Integrate real AI solutions into your business processes. Our custom or 3rd-party tools will unlock real ROI into your business.',
-      gradient: 'from-cyan-400 to-blue-500',
+      gradient: 'from-cyan-600 to-blue-500',
       timeline: '8-12 weeks',
       deliverables: [
         'Production-ready AI solution',
@@ -128,7 +128,7 @@ export default function ProcessPage() {
       title: 'Measure and Improve',
       subtitle: 'Measure',
       description: 'We showcase the ROI and impact your team has now unlocked. Iterate with real‑world feedback.',
-      gradient: 'from-pink-400 to-rose-500',
+      gradient: 'from-pink-600 to-rose-500',
       timeline: 'Ongoing',
       deliverables: [
         'ROI impact report',
@@ -171,11 +171,11 @@ export default function ProcessPage() {
   )
 
   return (
-    <div className="gradient min-h-screen text-slate-200 selection:bg-violet-300/30 selection:text-white">
+    <div className="gradient min-h-screen text-slate-800 selection:bg-violet-200 selection:text-slate-900">
       <SEO {...routeMeta['/process']} structuredData={structuredData} />
       <Header />
       <main>
-      <section className="pt-32 pb-32 relative overflow-hidden">
+      <section className="pt-32 pb-32 relative overflow-x-clip">
         {/* Background effects */}
         <div className="absolute inset-0 -z-10">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 h-[600px] w-[600px] rounded-full blur-3xl bg-gradient-to-r from-violet-500/20 via-purple-500/20 to-sky-500/20"></div>
@@ -186,7 +186,7 @@ export default function ProcessPage() {
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4">
               How we work
             </h1>
-            <p className="text-lg text-slate-300/90 max-w-2xl mx-auto">
+            <p className="text-lg text-slate-600 max-w-2xl mx-auto">
               Four phases, each scoped on its own: a 2–4 week Discovery Audit, a 4–6 week Design and Prototype sprint, an 8–12 week Build and Implement phase, then ongoing measurement and improvement.
             </p>
           </div>
@@ -205,12 +205,12 @@ export default function ProcessPage() {
                   {/* Timeline dot and connector */}
                   <div className="absolute left-8 md:left-1/2 md:-translate-x-1/2 -translate-y-1/2 top-12 md:top-16 z-20">
                     <div className={`relative w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br ${step.gradient} p-1 shadow-2xl transition-all duration-500 ${isExpanded ? 'scale-110' : 'scale-100'}`}>
-                      <div className="w-full h-full rounded-full bg-[#0b1020] flex items-center justify-center">
+                      <div className="w-full h-full rounded-full bg-[var(--page-bg)] flex items-center justify-center">
                         <div className={`transition-colors duration-300 ${
-                          step.gradient.includes('violet') ? 'text-violet-400' :
-                          step.gradient.includes('sky') ? 'text-sky-400' :
-                          step.gradient.includes('cyan') ? 'text-cyan-400' :
-                          'text-pink-400'
+                          step.gradient.includes('violet') ? 'text-violet-600' :
+                          step.gradient.includes('sky') ? 'text-sky-600' :
+                          step.gradient.includes('cyan') ? 'text-cyan-600' :
+                          'text-pink-600'
                         }`}>
                           {step.icon}
                         </div>
@@ -234,10 +234,10 @@ export default function ProcessPage() {
                     }`}
                     onClick={() => setExpandedStep(isExpanded ? null : idx)}
                   >
-                    <div className={`relative rounded-3xl bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border transition-all duration-500 overflow-hidden ${
+                    <div className={`relative rounded-3xl bg-gradient-to-br from-white to-white/60 backdrop-blur-sm border transition-all duration-500 overflow-hidden ${
                       isExpanded 
-                        ? `border-white/30 shadow-2xl scale-[1.02]` 
-                        : 'border-white/10 hover:border-white/20 hover:shadow-xl'
+                        ? `border-slate-300 shadow-2xl scale-[1.02]` 
+                        : 'border-slate-200 hover:border-slate-300 hover:shadow-xl'
                     }`}>
                       {/* Gradient glow */}
                       <div className={`absolute inset-0 rounded-3xl bg-gradient-to-br ${step.gradient} opacity-0 ${isExpanded ? 'opacity-20' : 'group-hover:opacity-10'} blur-xl transition-opacity duration-500 z-0`}></div>
@@ -253,13 +253,13 @@ export default function ProcessPage() {
                               {step.title}
                             </h3>
                             {step.subtitle && (
-                              <div className="text-sm text-slate-400 mb-4">{step.subtitle}</div>
+                              <div className="text-sm text-slate-500 mb-4">{step.subtitle}</div>
                             )}
-                            <p className="text-slate-300 leading-relaxed">{step.description}</p>
+                            <p className="text-slate-600 leading-relaxed">{step.description}</p>
                           </div>
                           {/* Expand/Collapse indicator */}
                           <div className={`ml-4 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}>
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-6 h-6 text-slate-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-6 h-6 text-slate-500">
                               <path d="M19 9l-7 7-7-7" />
                             </svg>
                           </div>
@@ -267,16 +267,16 @@ export default function ProcessPage() {
 
                         {/* Expanded Content */}
                         {isExpanded && (
-                          <div className="mt-6 pt-6 border-t border-white/10 space-y-6 animate-reveal">
+                          <div className="mt-6 pt-6 border-t border-slate-200 space-y-6 animate-reveal">
                             {/* Deliverables */}
                             <div>
-                              <h4 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+                              <h4 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
                                 <span className={`w-1.5 h-1.5 rounded-full bg-gradient-to-r ${step.gradient}`}></span>
                                 Deliverables
                               </h4>
                               <ul className="space-y-2">
                                 {step.deliverables.map((item, i) => (
-                                  <li key={i} className="text-sm text-slate-400 flex items-start gap-2">
+                                  <li key={i} className="text-sm text-slate-500 flex items-start gap-2">
                                     <span className="mt-1.5 size-1.5 rounded-full bg-gradient-to-r from-slate-400 to-slate-500 flex-shrink-0"></span>
                                     <span>{item}</span>
                                   </li>
@@ -286,13 +286,13 @@ export default function ProcessPage() {
 
                             {/* Client Involvement */}
                             <div>
-                              <h4 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+                              <h4 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
                                 <span className={`w-1.5 h-1.5 rounded-full bg-gradient-to-r ${step.gradient}`}></span>
                                 Your Involvement
                               </h4>
                               <ul className="space-y-2">
                                 {step.clientInvolvement.map((item, i) => (
-                                  <li key={i} className="text-sm text-slate-400 flex items-start gap-2">
+                                  <li key={i} className="text-sm text-slate-500 flex items-start gap-2">
                                     <span className="mt-1.5 size-1.5 rounded-full bg-gradient-to-r from-slate-400 to-slate-500 flex-shrink-0"></span>
                                     <span>{item}</span>
                                   </li>
@@ -302,13 +302,13 @@ export default function ProcessPage() {
 
                             {/* Key Activities */}
                             <div>
-                              <h4 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+                              <h4 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
                                 <span className={`w-1.5 h-1.5 rounded-full bg-gradient-to-r ${step.gradient}`}></span>
                                 Key Activities
                               </h4>
                               <ul className="space-y-2">
                                 {step.keyActivities.map((item, i) => (
-                                  <li key={i} className="text-sm text-slate-400 flex items-start gap-2">
+                                  <li key={i} className="text-sm text-slate-500 flex items-start gap-2">
                                     <span className="mt-1.5 size-1.5 rounded-full bg-gradient-to-r from-slate-400 to-slate-500 flex-shrink-0"></span>
                                     <span>{item}</span>
                                   </li>
@@ -318,13 +318,13 @@ export default function ProcessPage() {
 
                             {/* Outcomes */}
                             <div>
-                              <h4 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+                              <h4 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
                                 <span className={`w-1.5 h-1.5 rounded-full bg-gradient-to-r ${step.gradient}`}></span>
                                 Expected Outcomes
                               </h4>
                               <ul className="space-y-2">
                                 {step.outcomes.map((item, i) => (
-                                  <li key={i} className="text-sm text-slate-400 flex items-start gap-2">
+                                  <li key={i} className="text-sm text-slate-500 flex items-start gap-2">
                                     <span className="mt-1.5 size-1.5 rounded-full bg-gradient-to-r from-slate-400 to-slate-500 flex-shrink-0"></span>
                                     <span>{item}</span>
                                   </li>
@@ -347,7 +347,7 @@ export default function ProcessPage() {
         heading="Ready to start this process with"
         headingHighlight="your team"
         description="No commitment needed, let's talk AI."
-        headingGradient="from-violet-400 to-sky-400"
+        headingGradient="from-violet-600 to-sky-600"
       />
       </main>
       <Footer />
