@@ -34,9 +34,15 @@ const LAST = STEPS.length - 1
 export default function Definition() {
   const sectionRef = useRef(null)
   const [step, setStep] = useState(LAST)
+  const [reducedMotion, setReducedMotion] = useState(false)
 
   useEffect(() => {
     const section = sectionRef.current
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const syncMotionPreference = () => setReducedMotion(motionQuery.matches)
+    syncMotionPreference()
+    motionQuery.addEventListener?.('change', syncMotionPreference)
+
     let raf = 0
     const update = () => {
       raf = 0
@@ -55,6 +61,7 @@ export default function Definition() {
       cancelAnimationFrame(raf)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      motionQuery.removeEventListener?.('change', syncMotionPreference)
     }
   }, [])
 
@@ -62,13 +69,17 @@ export default function Definition() {
     const section = sectionRef.current
     const travel = section.offsetHeight - window.innerHeight
     const top = section.getBoundingClientRect().top + window.scrollY
-    window.scrollTo({ top: top + travel * ((i + 0.5) / STEPS.length) })
+    const target = top + travel * ((i + 0.5) / STEPS.length)
+    window.scrollTo({ top: target, behavior: reducedMotion ? 'auto' : 'smooth' })
   }
+
+  const previousStep = () => goTo(Math.max(0, step - 1))
+  const nextStep = () => goTo(Math.min(LAST, step + 1))
 
   const formed = step === LAST
 
   return (
-    <section id="definition" ref={sectionRef} className="relative" style={{ height: `${STEPS.length * 80 + 20}vh` }}>
+    <section id="definition" ref={sectionRef} className="relative" style={{ height: '300vh' }}>
       <div className="sticky top-0 flex min-h-screen flex-col justify-center overflow-hidden px-6 pt-24 pb-10">
         {/* Light that brightens as the bodies come together */}
         <div
@@ -129,17 +140,19 @@ export default function Definition() {
           </div>
 
           {/* A few words per step, cross-fading in place */}
-          <div className="mt-6 grid">
+          <div className="mt-6 grid" aria-live="polite" aria-atomic="true">
             {STEPS.map((s, i) => {
               const active = i === step
               return (
                 <div
                   key={s.title}
-                  className={`col-start-1 row-start-1 transition-all ${
+                  aria-hidden={!active}
+                  className={`col-start-1 row-start-1 ${
                     active
-                      ? 'opacity-100 translate-y-0 duration-500 delay-200'
-                      : `pointer-events-none opacity-0 duration-200 ${i < step ? '-translate-y-4' : 'translate-y-4'}`
+                      ? 'opacity-100 translate-y-0'
+                      : `pointer-events-none opacity-0 ${i < step ? '-translate-y-4' : 'translate-y-4'}`
                   }`}
+                  style={{ transition: reducedMotion ? 'none' : 'opacity 500ms ease, transform 500ms ease' }}
                 >
                   <div className="text-sm font-semibold text-syz-purple-600">{s.kicker}</div>
                   <h3 className="mt-1 text-3xl font-bold tracking-tight text-syz-ink md:text-4xl">{s.title}</h3>
@@ -159,24 +172,47 @@ export default function Definition() {
             })}
           </div>
 
-          {/* Where you are in the story; each dot jumps to its step */}
-          <div className="mt-8 flex items-center justify-center gap-2">
-            {STEPS.map((s, i) => (
-              <button
-                key={s.title}
-                type="button"
-                onClick={() => goTo(i)}
-                aria-label={`Step ${i + 1} of ${STEPS.length}: ${s.title}`}
-                className="group p-1.5"
-              >
-                <span
-                  className={`block h-1.5 rounded-full transition-all duration-500 ${
-                    i === step ? 'brand-fill w-8' : 'w-1.5 bg-slate-300 group-hover:bg-slate-400'
-                  }`}
-                />
-              </button>
-            ))}
-          </div>
+          {/* Explicit controls make the story usable without precise scrolling. */}
+          <nav className="mt-8 flex flex-wrap items-center justify-center gap-2" aria-label="What is Syzygy story steps">
+            <button
+              type="button"
+              onClick={previousStep}
+              disabled={step === 0}
+              className="min-h-11 rounded-full border border-slate-300 bg-white/80 px-4 text-sm font-semibold text-syz-ink shadow-sm transition-colors hover:border-syz-purple-400 disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Previous step"
+            >
+              <span aria-hidden="true">←</span> Back
+            </button>
+
+            <div className="flex items-center justify-center" aria-label={`Step ${step + 1} of ${STEPS.length}`}>
+              {STEPS.map((s, i) => (
+                <button
+                  key={s.title}
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-label={`Step ${i + 1} of ${STEPS.length}: ${s.title}`}
+                  aria-current={i === step ? 'step' : undefined}
+                  className="flex h-11 w-8 items-center justify-center"
+                >
+                  <span
+                    className={`block h-2.5 rounded-full transition-all duration-500 ${
+                      i === step ? 'brand-fill w-7' : 'w-2.5 bg-slate-300 hover:bg-slate-400'
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={nextStep}
+              disabled={step === LAST}
+              className="min-h-11 rounded-full border border-slate-300 bg-white/80 px-4 text-sm font-semibold text-syz-ink shadow-sm transition-colors hover:border-syz-purple-400 disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Next step"
+            >
+              Next <span aria-hidden="true">→</span>
+            </button>
+          </nav>
         </div>
       </div>
     </section>

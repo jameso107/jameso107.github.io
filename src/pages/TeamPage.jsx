@@ -171,7 +171,7 @@ export default function TeamPage() {
                 style={{ animationDelay: `${idx * 0.1}s` }}
               >
                 {/* Gradient glow */}
-                <div className={`absolute inset-0 rounded-3xl bg-gradient-to-br ${member.gradient} opacity-0 group-hover:opacity-10 blur-xl transition-opacity duration-500 z-0`}></div>
+                <div className={`card-hover-glow bg-gradient-to-r ${member.gradient}`} aria-hidden="true" />
                 
                 <div className="relative z-10 flex flex-col items-center text-center">
                   {/* Profile Image */}

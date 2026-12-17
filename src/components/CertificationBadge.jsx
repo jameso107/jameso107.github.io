@@ -4,7 +4,7 @@
 // beside the program name.
 export default function CertificationBadge({ program, logo = '/claude-startup-program.png' }) {
   return (
-    <div className="flex w-full max-w-[22rem] sm:w-auto sm:max-w-none items-center gap-3 sm:gap-4 rounded-2xl border border-[#d97757]/40 bg-gradient-to-br from-[#d97757]/10 via-white/80 to-transparent backdrop-blur-sm pl-3 pr-5 sm:pr-6 py-3 text-left shadow-lg shadow-[#d97757]/10">
+    <div className="certification-badge flex w-full max-w-[22rem] sm:w-auto sm:max-w-none items-center gap-3 sm:gap-4 rounded-2xl border border-[#d97757]/40 bg-gradient-to-br from-[#d97757]/10 via-white/80 to-transparent pl-3 pr-5 sm:pr-6 py-3 text-left shadow-lg shadow-[#d97757]/10">
       <span className="relative shrink-0">
         {/* Outer certificate ring */}
         <span className="absolute -inset-1 rounded-full border border-dashed border-[#d97757]/60" aria-hidden="true"></span>

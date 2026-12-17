@@ -1,5 +1,5 @@
-import { useState, useEffect, useLayoutEffect, useCallback } from 'react'
-import OpeningAnimation from '../components/OpeningAnimation'
+import { useLayoutEffect, useState } from 'react'
+
 import Header from '../components/Header'
 import Hero from '../components/Hero'
 import Definition from '../components/Definition'
@@ -17,73 +17,20 @@ import { homeFaq } from '../data/faqs'
 import { services } from '../data/services'
 import { graph, organizationSchema, websiteSchema, serviceSchema, faqSchema } from '../utils/structuredData'
 
-const INTRO_KEY = 'openingAnimationShown'
-const INTRO_PENDING_CLASS = 'intro-pending'
-
-// Runs before paint in the browser so the intro decision never flashes the
-// page; falls back to a normal effect during server rendering.
-const useClientLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
-
-const introAlreadyShown = () => {
-  try {
-    return Boolean(sessionStorage.getItem(INTRO_KEY))
-  } catch {
-    return true // storage blocked: never trap the visitor behind the intro
-  }
-}
-
-const prefersReducedMotion = () => {
-  try {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  } catch {
-    return false
-  }
-}
-
-const releaseIntro = () => {
-  if (typeof document !== 'undefined') document.documentElement.classList.remove(INTRO_PENDING_CLASS)
-}
-
-// Intro phase → classes on .site-shell, which the intro rules in index.css key
-// off. 'off' is the server render, repeat visits and reduced motion; a first
-// visit runs 'playing' → 'revealed' (hero copy rises in) → 'done' (the real
-// hero bodies and header logo take over from the animation at the same pixels).
-const SHELL_CLASS = {
-  off: 'animate-reveal',
-  playing: 'intro-playing',
-  revealed: 'intro-playing intro-revealed',
-  done: 'intro-revealed intro-done',
-}
-
 export default function HomePage() {
-  // Starts 'off' on the server and on the client, so the prerendered HTML (full
-  // page content, visible) hydrates cleanly. The intro decision is made in a
-  // layout effect immediately afterwards. On a first visit, index.html has
-  // already covered the page with an inline script until the intro's first
-  // frame is up.
-  const [intro, setIntro] = useState('off')
+  // 'title': only the headline is visible while it assembles.
+  // 'align': the headline has settled; the syzygy axis draws out beneath it and
+  //          the rest of the page unfolds from that line (see index.css).
+  const [introPhase, setIntroPhase] = useState(null)
 
-  useClientLayoutEffect(() => {
-    // Only play the intro once per session, and never for visitors who prefer
-    // reduced motion.
-    if (introAlreadyShown() || prefersReducedMotion()) {
-      releaseIntro()
-    } else {
-      setIntro('playing')
-    }
-  }, [])
+  useLayoutEffect(() => {
+    const shouldPlay = window.matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)').matches
+    if (!shouldPlay) return undefined
 
-  const handleReveal = useCallback(() => setIntro('revealed'), [])
-
-  const handleComplete = useCallback(() => {
-    setIntro('done')
-    // Mark animation as shown only after it completes
-    try {
-      sessionStorage.setItem(INTRO_KEY, 'true')
-    } catch {
-      /* storage blocked */
-    }
-    releaseIntro()
+    setIntroPhase('title')
+    // The period lands at ~4.1s; the axis starts the moment it settles.
+    const timer = window.setTimeout(() => setIntroPhase('align'), 4050)
+    return () => window.clearTimeout(timer)
   }, [])
 
   const structuredData = graph(
@@ -96,12 +43,7 @@ export default function HomePage() {
   return (
     <div className="gradient min-h-screen text-slate-800 selection:bg-violet-200 selection:text-slate-900">
       <SEO {...routeMeta['/']} structuredData={structuredData} />
-      {(intro === 'playing' || intro === 'revealed') && (
-        <OpeningAnimation onStart={releaseIntro} onReveal={handleReveal} onComplete={handleComplete} />
-      )}
-      {/* `isolate` keeps the hero's -z-10 background layers above the page
-          gradient whatever animation class the shell carries. */}
-      <div className={`site-shell isolate ${SHELL_CLASS[intro]}`}>
+      <div className={`site-shell isolate${introPhase ? ` homepage-intro homepage-intro-${introPhase}` : ''}`}>
         <Header />
         <main>
           <Hero />

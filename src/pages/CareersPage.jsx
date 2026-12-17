@@ -157,7 +157,7 @@ export default function CareersPage() {
                   style={{ animationDelay: `${idx * 0.1}s` }}
                 >
                   <div
-                    className={`absolute inset-0 rounded-3xl bg-gradient-to-br ${role.gradient} opacity-0 group-hover:opacity-10 blur-xl transition-opacity duration-500 z-0`}
+                    className={`card-hover-glow bg-gradient-to-r ${role.gradient}`}
                   ></div>
                   <div className="relative z-10">
                     <h3 className="text-xl font-bold text-slate-900 group-hover:text-violet-700 transition-colors duration-300">

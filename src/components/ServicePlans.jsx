@@ -27,7 +27,7 @@ function PlanCard({ plan, idx, className = '' }) {
   return (
     <SpotlightCard
       spotlightColor="rgba(56, 189, 248, 0.18)"
-      className={`rise group rounded-3xl bg-gradient-to-br from-white to-white/60 backdrop-blur-sm p-6 md:p-8 border border-slate-200 hover:border-slate-300 flex flex-col transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl hover:shadow-syz-violet/10 ${className}`}
+      className={`rise group overflow-hidden rounded-3xl bg-gradient-to-br from-white to-white/60 backdrop-blur-sm p-6 md:p-8 border border-slate-200 hover:border-slate-300 flex flex-col transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl hover:shadow-syz-violet/10 ${className}`}
       style={{ '--i': idx }}
     >
       {/* Brand-cycle bar that sweeps across the top on hover */}
@@ -36,7 +36,7 @@ function PlanCard({ plan, idx, className = '' }) {
       <span id={plan.id} className="absolute -top-32" aria-hidden="true"></span>
 
       {/* Gradient glow */}
-      <div className={`absolute inset-0 rounded-3xl bg-gradient-to-br ${plan.gradient} opacity-0 group-hover:opacity-10 blur-xl transition-opacity duration-500`}></div>
+      <div className={`card-hover-glow bg-gradient-to-r ${plan.gradient}`} aria-hidden="true" />
 
       <div className="relative z-10 flex flex-col flex-1">
         <div className="mb-4 flex items-center gap-3">
@@ -82,9 +82,9 @@ function PlanCard({ plan, idx, className = '' }) {
 }
 
 export default function ServicePlans() {
-  const primaryRef = useInView({ threshold: 0.15 })
-  const bundleRef = useInView({ threshold: 0.3 })
-  const otherRef = useInView({ threshold: 0.15 })
+  const primaryRef = useInView()
+  const bundleRef = useInView()
+  const otherRef = useInView()
 
   return (
     <section id="services" className="pb-32 relative overflow-x-clip isolate">
@@ -116,7 +116,7 @@ export default function ServicePlans() {
         <div className="rise brand-fill rounded-[1.6rem] p-[2px] shadow-xl shadow-syz-violet/10">
         <SpotlightCard
           spotlightColor="rgba(56, 189, 248, 0.18)"
-          className="group rounded-3xl bg-gradient-to-br from-white to-[#f6f4ff] p-6 md:p-8 transition-all duration-500 hover:shadow-2xl"
+          className="group overflow-hidden rounded-3xl bg-gradient-to-br from-white to-[#f6f4ff] p-6 md:p-8 transition-all duration-500 hover:shadow-2xl"
         >
           <span id={bundle.id} className="absolute -top-32" aria-hidden="true"></span>
 
@@ -124,7 +124,7 @@ export default function ServicePlans() {
             Most popular
           </div>
 
-          <div className={`absolute inset-0 rounded-3xl bg-gradient-to-br ${bundle.gradient} opacity-0 group-hover:opacity-10 blur-xl transition-opacity duration-500`}></div>
+          <div className={`card-hover-glow bg-gradient-to-r ${bundle.gradient}`} aria-hidden="true" />
 
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-12">
             <div className="flex-1">

@@ -5,7 +5,7 @@ import useInView from '../../hooks/useInView'
 // them. As it scrolls into view the bodies come together and the lines draw
 // out. An optional label sits under the mark.
 export default function LogoDivider({ label, size = 20, className = '' }) {
-  const ref = useInView({ threshold: 0.6 })
+  const ref = useInView()
 
   return (
     <div ref={ref} className={`mx-auto max-w-5xl px-6 ${className}`}>
