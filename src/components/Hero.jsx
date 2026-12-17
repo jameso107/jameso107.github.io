@@ -26,20 +26,29 @@ export default function Hero() {
 
   return (
     <section ref={sectionRef} className="relative flex min-h-screen flex-col justify-center overflow-x-clip pt-36 pb-32 md:pt-44 md:pb-40 isolate">
-      <div className="mx-auto w-full" style={{ maxWidth: 'min(60rem, calc(100vw - clamp(5rem, 30vw - 4rem, 22rem)))' }}>
+      <div className="mx-auto w-full" style={{ maxWidth: 'min(60rem, calc(100vw - clamp(3rem, 30vw - 4rem, 22rem)))' }}>
         <div className="hero-story-stack text-center">
           <h1
             data-intro-reveal
             style={{ '--intro-step': 0 }}
             className="hero-story-title mx-auto max-w-5xl overflow-visible pb-[0.28em] pt-[0.12em] text-4xl font-extrabold leading-[1.18] tracking-tight text-syz-ink sm:text-5xl lg:text-6xl xl:text-7xl"
           >
+            {/* Each word is kept on one line with the punctuation that follows it
+                (whitespace-nowrap groups), so narrow screens never start a line
+                with ", and" or leave the period on a line of its own. */}
             <span className="hero-story-phrase hero-story-aligning">Aligning</span>{' '}
-            <span className="hero-story-phrase hero-story-ai text-syz-violet-500">AI</span>
-            <span className="hero-story-connector hero-story-connector-ai">,</span>{' '}
-            <span className="hero-story-phrase hero-story-people text-syz-sky">people</span>
-            <span className="hero-story-connector hero-story-connector-and">, and</span>{' '}
-            <span className="hero-story-phrase hero-story-business headline-business whitespace-nowrap">your business</span>
-            <span className="hero-story-period" aria-hidden="true">.</span>
+            <span className="whitespace-nowrap">
+              <span className="hero-story-phrase hero-story-ai text-syz-violet-500">AI</span>
+              <span className="hero-story-connector hero-story-connector-ai">,</span>
+            </span>{' '}
+            <span className="whitespace-nowrap">
+              <span className="hero-story-phrase hero-story-people text-syz-sky">people</span>
+              <span className="hero-story-connector hero-story-connector-and">, and</span>
+            </span>{' '}
+            <span className="whitespace-nowrap">
+              <span className="hero-story-phrase hero-story-business headline-business">your business</span>
+              <span className="hero-story-period" aria-hidden="true">.</span>
+            </span>
           </h1>
 
           <p

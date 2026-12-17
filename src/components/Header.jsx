@@ -64,7 +64,7 @@ export default function Header() {
             </a>
             <ThemeToggle />
           </nav>
-          <div className="flex items-center gap-2 md:hidden">
+          <div data-intro-fade className="flex items-center gap-2 md:hidden">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="inline-flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition-all duration-200"

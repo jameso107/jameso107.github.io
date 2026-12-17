@@ -3,24 +3,36 @@ import { useEffect, useRef } from 'react'
 // The opening, drawn on the page's own background so nothing flips colour:
 // soft particles drift in → the three bodies orbit → they snap into a line
 // (AI, people, your business, the order the headline reads) with a gentle
-// flash → the aligned row glides up into the header logo while the intro's
-// light melts into the page. About 2.3s; a click skips ahead to the
-// alignment. Then the homepage title transition plays (HomePage.jsx).
+// flash → out of that flash the headline's first word, "Aligning", is born:
+// it grows from the aligned row, glowing in the bodies' colours, as the
+// bodies glide up into the header logo, then it settles into its exact place
+// in the headline while the intro's light melts into the page. About 2.3s;
+// a click skips ahead to the alignment. The rest of the title transition
+// then carries on from that word (HomePage.jsx).
 //
 // Drawn imperatively (a canvas plus three positioned divs) on one rAF loop.
 // While it plays, HomePage hides the page (the homepage-intro-opening rules
 // in index.css), and the callbacks hand over:
 //   onStart     the first frame is on screen, so the pre-paint cover can go
-//   onComplete  the bodies sit exactly on the header logo's orbs; show the
-//               real logo and unmount this. The last frame stays up until
-//               then, so the handoff never shows a gap.
+//   onComplete  the bodies sit exactly on the header logo's orbs and the
+//               word on the headline's "Aligning"; show the real ones and
+//               unmount this. Called with born = true when the word was
+//               handed over (false if the headline wasn't found). The last
+//               frame stays up until then, so the handoff never shows a gap.
 const T = {
   fadeIn: 0.35,
   alignStart: 0.8,
   alignEnd: 1.3,
   flyStart: 1.4,
   flyEnd: 2.3,
+  // "Aligning": born in the alignment flash, grows in place, then glides
+  // into the headline, landing with the bodies.
+  bornStart: 1.2,
+  bornGrown: 1.85,
+  glideStart: 1.6,
 }
+
+const WORD_SELECTOR = '.hero-story-aligning'
 
 // `orb` is the header Logo orb each body lands on. alignX orders the row
 // AI → people → your business.
@@ -74,15 +86,17 @@ export default function OpeningAnimation({ onStart, onComplete }) {
   const canvasRef = useRef(null)
   const flashRef = useRef(null)
   const bodyRefs = useRef({})
+  const wordRef = useRef(null)
 
   useEffect(() => {
     const root = rootRef.current
     const canvas = canvasRef.current
     const flash = flashRef.current
+    const word = wordRef.current
     const ctx = canvas.getContext('2d')
     if (!ctx) {
       onStart()
-      onComplete()
+      onComplete(false)
       return undefined
     }
 
@@ -190,6 +204,50 @@ export default function OpeningAnimation({ onStart, onComplete }) {
       return { x, y, size }
     }
 
+    // The headline's real word: the clone copies its type exactly, so at the
+    // end of the glide the two are pixel for pixel the same.
+    const realWord = document.querySelector(WORD_SELECTOR)
+    let wordStyle = null
+    if (realWord) {
+      const cs = getComputedStyle(realWord)
+      word.style.fontFamily = cs.fontFamily
+      word.style.fontSize = cs.fontSize
+      word.style.fontWeight = cs.fontWeight
+      word.style.lineHeight = cs.lineHeight
+      word.style.fontFeatureSettings = cs.fontFeatureSettings
+      const em = parseFloat(cs.fontSize)
+      const tracking = parseFloat(cs.letterSpacing) || 0
+      wordStyle = { em, tracking }
+    }
+
+    const drawWord = (t) => {
+      if (!wordStyle) return
+      const r = realWord.getBoundingClientRect()
+      if (!r.width) return
+      const grow = easeOut(prog(t, T.bornStart, T.bornGrown))
+      const glide = easeInOut(prog(t, T.glideStart, T.flyEnd))
+      // From the centre of the aligned row to the word's place, on a slight arc.
+      const fx = r.left + r.width / 2
+      const fy = r.top + r.height / 2
+      const u = 1 - glide
+      const cx = lerp(W / 2, fx, 0.5)
+      const cy = lerp(H / 2, fy, 0.5) + H * 0.04
+      const x = u * u * (W / 2) + 2 * u * glide * cx + glide * glide * fx
+      const y = u * u * (H / 2) + 2 * u * glide * cy + glide * glide * fy
+      const scale = lerp(lerp(0.3, 0.9, grow), 1, glide)
+      // Letters start squeezed together like the aligned bodies and open out.
+      const spacing = lerp(-0.32 * wordStyle.em, wordStyle.tracking, grow)
+      const glow = 1 - glide
+      word.style.letterSpacing = `${spacing}px`
+      word.style.color = getComputedStyle(realWord).color
+      word.style.opacity = easeOut(prog(t, T.bornStart, T.bornStart + 0.35))
+      word.style.filter = grow < 1 ? `blur(${(1 - grow) * 8}px)` : 'none'
+      word.style.textShadow = glow > 0.01
+        ? `-10px 0 22px rgba(139,92,246,${0.75 * glow}), 10px 0 22px rgba(56,189,248,${0.6 * glow}), 0 0 34px rgba(167,139,250,${0.45 * glow})`
+        : 'none'
+      word.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${scale})`
+    }
+
     const drawTrails = (t, alpha) => {
       if (alpha <= 0) return
       const steps = 14
@@ -235,6 +293,8 @@ export default function OpeningAnimation({ onStart, onComplete }) {
         el.style.opacity = fadeIn
       }
 
+      drawWord(t)
+
       const pFlash = prog(t, T.alignEnd - 0.1, T.alignEnd + 0.4)
       flash.style.transform = `translate(${W / 2}px, ${H / 2}px) scale(${0.4 + pFlash * 0.9})`
       flash.style.opacity = pFlash > 0 && pFlash < 1 ? Math.sin(Math.PI * pFlash) * 0.7 : 0
@@ -244,7 +304,7 @@ export default function OpeningAnimation({ onStart, onComplete }) {
         onStart()
       }
       if (t >= T.flyEnd) {
-        onComplete()
+        onComplete(Boolean(wordStyle))
         return
       }
       raf = requestAnimationFrame(frame)
@@ -285,6 +345,12 @@ export default function OpeningAnimation({ onStart, onComplete }) {
         className="pointer-events-none absolute left-0 top-0 -ml-[300px] -mt-[300px] size-[600px] rounded-full opacity-0"
         style={{ background: 'radial-gradient(circle, rgba(167,139,250,.5), rgba(56,189,248,.2) 35%, transparent 65%)' }}
       />
+      <div
+        ref={wordRef}
+        className="pointer-events-none absolute left-0 top-0 whitespace-nowrap opacity-0 will-change-transform"
+      >
+        Aligning
+      </div>
       {BODIES.map((b) => (
         <div
           key={b.key}

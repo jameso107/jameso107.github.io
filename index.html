@@ -44,16 +44,13 @@
     // Homepage intro: the page content is real HTML (crawlers read it), so when
     // an intro is about to play this covers it before first paint, until the
     // intro owns the screen (HomePage.jsx removes the class). The opening plays
-    // once a session; the title transition on every desktop visit. Skipped for
-    // reduced motion. The timeout is a backstop so the page can't stay covered
+    // once a session, the title transition on every visit. Skipped for reduced
+    // motion. The timeout is a backstop so the page can't stay covered
     // if the app never starts.
     (function () {
       try {
         if (location.pathname !== '/') return;
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        var opening = !sessionStorage.getItem('openingAnimationShown');
-        var title = window.matchMedia('(min-width: 768px)').matches;
-        if (!opening && !title) return;
         var html = document.documentElement;
         html.classList.add('intro-pending');
         setTimeout(function () { html.classList.remove('intro-pending'); }, 6000);

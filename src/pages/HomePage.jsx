@@ -20,6 +20,10 @@ import { graph, organizationSchema, websiteSchema, serviceSchema, faqSchema } fr
 
 const OPENING_KEY = 'openingAnimationShown'
 const TITLE_MS = 4050 // the headline's period lands at ~4.1s; the axis starts as it settles
+// When the opening hands "Aligning" over already in place, the title skips
+// that word's entrance and runs this much sooner. Matches --title-shift in
+// index.css (.homepage-aligning-born).
+const TITLE_SHIFT_MS = 700
 
 const media = (query) => {
   try {
@@ -46,29 +50,32 @@ export default function HomePage() {
   //   'opening'  first visit this session: the logo's bodies orbit, align and
   //              fly into the header logo (OpeningAnimation) over a blank page.
   //   'title'    only the headline (and the header logo) on screen while the
-  //              headline's words fly in. Desktop only.
+  //              headline's words fly in. Every screen size.
   //   'align'    the headline has settled; the syzygy axis draws out beneath
   //              it and the rest of the page unfolds from that line.
-  // null: no intro (server render, reduced motion, or after a phone's opening).
+  // null: no intro (server render, reduced motion).
   const [introPhase, setIntroPhase] = useState(null)
+  // The opening gave birth to "Aligning" and handed it to the headline.
+  const [aligningBorn, setAligningBorn] = useState(false)
   const timer = useRef(0)
 
-  const startTitle = useCallback(() => {
-    if (!media('(min-width: 768px) and (prefers-reduced-motion: no-preference)')) {
+  const startTitle = useCallback((born = false) => {
+    if (media('(prefers-reduced-motion: reduce)')) {
       setIntroPhase(null)
       return
     }
     setIntroPhase('title')
-    timer.current = window.setTimeout(() => setIntroPhase('align'), TITLE_MS)
+    timer.current = window.setTimeout(() => setIntroPhase('align'), TITLE_MS - (born ? TITLE_SHIFT_MS : 0))
   }, [])
 
-  const handleOpeningComplete = useCallback(() => {
+  const handleOpeningComplete = useCallback((born) => {
+    setAligningBorn(Boolean(born))
     try {
       sessionStorage.setItem(OPENING_KEY, 'true')
     } catch {
       /* storage blocked */
     }
-    startTitle()
+    startTitle(Boolean(born))
   }, [startTitle])
 
   useLayoutEffect(() => {
@@ -99,7 +106,11 @@ export default function HomePage() {
     <div className="gradient min-h-screen text-slate-800 selection:bg-violet-200 selection:text-slate-900">
       <SEO {...routeMeta['/']} structuredData={structuredData} />
       {introPhase === 'opening' && <OpeningAnimation onStart={releaseCover} onComplete={handleOpeningComplete} />}
-      <div className={`site-shell isolate${introPhase ? ` homepage-intro homepage-intro-${introPhase}` : ''}`}>
+      <div
+        className={`site-shell isolate${introPhase ? ` homepage-intro homepage-intro-${introPhase}` : ''}${
+          aligningBorn ? ' homepage-aligning-born' : ''
+        }`}
+      >
         <Header />
         <main>
           <Hero />

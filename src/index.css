@@ -233,6 +233,20 @@ html.theme-dark .homepage-intro-align .hero-story-title::after {
   }
 }
 
+/* After the opening, "Aligning" is born from the logo's bodies and handed to
+   the headline already in place (OpeningAnimation.jsx), so its own entrance
+   is skipped and the rest of the title is pulled forward by the time that
+   entrance would have taken. HomePage.jsx sets the class; TITLE_SHIFT_MS
+   there must match --title-shift. */
+.homepage-aligning-born {
+  --title-shift: 0.7s;
+}
+
+.homepage-aligning-born .hero-story-aligning {
+  animation: none;
+  opacity: 1;
+}
+
 .hero-story-phrase {
   display: inline-block;
   transform-origin: center 70%;
@@ -242,19 +256,19 @@ html.theme-dark .homepage-intro-align .hero-story-title::after {
 }
 
 .hero-story-aligning {
-  animation: hero-from-top-left .72s cubic-bezier(.16, .78, .24, 1) .08s both;
+  animation: hero-from-top-left .72s cubic-bezier(.16, .78, .24, 1) calc(.08s - var(--title-shift, 0s)) both;
 }
 
 .hero-story-ai {
   animation:
-    hero-from-top-left .82s cubic-bezier(.16, .78, .24, 1) .82s both,
-    ai-purple-pulse 1.42s ease-in-out .82s both;
+    hero-from-top-left .82s cubic-bezier(.16, .78, .24, 1) calc(.82s - var(--title-shift, 0s)) both,
+    ai-purple-pulse 1.42s ease-in-out calc(.82s - var(--title-shift, 0s)) both;
 }
 
 .hero-story-people {
   animation:
-    hero-from-top-right .82s cubic-bezier(.16, .78, .24, 1) 1.68s both,
-    people-color-reveal .95s ease 1.68s both;
+    hero-from-top-right .82s cubic-bezier(.16, .78, .24, 1) calc(1.68s - var(--title-shift, 0s)) both,
+    people-color-reveal .95s ease calc(1.68s - var(--title-shift, 0s)) both;
 }
 
 .hero-story-connector {
@@ -265,11 +279,11 @@ html.theme-dark .homepage-intro-align .hero-story-title::after {
 }
 
 .hero-story-connector-ai {
-  animation: constellation-connector 0.42s cubic-bezier(.2, .75, .25, 1) 1.48s both;
+  animation: constellation-connector 0.42s cubic-bezier(.2, .75, .25, 1) calc(1.48s - var(--title-shift, 0s)) both;
 }
 
 .hero-story-connector-and {
-  animation: constellation-connector 0.48s cubic-bezier(.2, .75, .25, 1) 2.34s both;
+  animation: constellation-connector 0.48s cubic-bezier(.2, .75, .25, 1) calc(2.34s - var(--title-shift, 0s)) both;
 }
 
 @keyframes constellation-connector {
@@ -299,10 +313,10 @@ html.theme-dark .homepage-intro-align .hero-story-title::after {
   margin: -0.08em -0.06em -0.24em;
   color: var(--ink);
   animation:
-    hero-business-impact 1s cubic-bezier(.10, .82, .16, 1) 2.54s both,
-    headline-business-light-final 1s cubic-bezier(.45, 0, .55, 1) 3.30s forwards,
-    headline-business-dramatic 1s ease 3.16s both,
-    constellation-color-leak 1s ease 2.88s both;
+    hero-business-impact 1s cubic-bezier(.10, .82, .16, 1) calc(2.54s - var(--title-shift, 0s)) both,
+    headline-business-light-final 1s cubic-bezier(.45, 0, .55, 1) calc(3.30s - var(--title-shift, 0s)) forwards,
+    headline-business-dramatic 1s ease calc(3.16s - var(--title-shift, 0s)) both,
+    constellation-color-leak 1s ease calc(2.88s - var(--title-shift, 0s)) both;
 }
 
 @keyframes headline-business-light-final {
@@ -331,7 +345,7 @@ html.theme-dark .homepage-intro-align .hero-story-title::after {
   opacity: 0;
   filter: blur(3px);
   transform: scale(.72) translateY(4px);
-  animation: hero-period-arrival .58s cubic-bezier(.2, .75, .25, 1) 3.58s forwards;
+  animation: hero-period-arrival .58s cubic-bezier(.2, .75, .25, 1) calc(3.58s - var(--title-shift, 0s)) forwards;
   text-shadow: 0 0 14px rgba(248, 250, 252, 0.42);
 }
 
@@ -1301,6 +1315,29 @@ html.theme-dark .hover\:border-slate-300:hover { border-color: rgba(167, 139, 25
     72% { opacity: 1; transform: translate3d(0, -2px, 0) scale(1.035); filter: blur(0); }
     88% { transform: translate3d(0, 1px, 0) scale(.995); }
     100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  /* "your business" fills nearly the whole line on a phone, so its desktop
+     slam (118%) and pulse (114%) spill over the words around it. Same beats,
+     scaled to stay inside the line. */
+  @keyframes hero-business-impact {
+    0% { opacity: 0; transform: translate3d(0, -20vh, 0) scale(.9); filter: blur(5px); }
+    46% { opacity: 1; transform: translate3d(0, 3px, 0) scale(1.03); filter: blur(0); }
+    64% { transform: translate3d(0, -4px, 0) scale(.99); }
+    78% { transform: translate3d(0, 2px, 0) scale(1.01); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  @keyframes headline-business-dramatic {
+    0%, 18% {
+      transform: scale(1.03);
+      text-shadow: 0 0 14px rgba(139, 92, 246, 0.7), 0 0 28px rgba(59, 130, 246, 0.45);
+    }
+    55% {
+      transform: scale(1);
+      text-shadow: 0 0 8px rgba(139, 92, 246, 0.3), 0 0 16px rgba(59, 130, 246, 0.2);
+    }
+    100% { text-shadow: 0 0 0 transparent; }
   }
 
   @keyframes hero-from-top-center {
