@@ -3,6 +3,9 @@ import Header from '../components/Header'
 import Footer from '../components/Footer'
 import SEO from '../components/SEO'
 import InsightCard from '../components/InsightCard'
+import BrandAurora from '../components/BrandAurora'
+import LogoMark from '../components/brand/LogoMark'
+import LogoDivider from '../components/brand/LogoDivider'
 import { routeMeta } from '../data/routeMeta'
 import { getAllInsights, getFeatured, getCategories } from '../data/insights'
 import { graph, breadcrumbSchema } from '../utils/structuredData'
@@ -29,16 +32,19 @@ export default function InsightsPage() {
       <SEO {...routeMeta['/insights']} structuredData={structuredData} />
       <Header />
       <main>
-        <section className="pt-32 pb-32 relative overflow-x-clip">
-          {/* Background effects */}
-          <div className="absolute inset-0 -z-10">
-            <div className="absolute top-0 left-1/4 h-96 w-96 rounded-full blur-3xl bg-violet-500/20"></div>
-            <div className="absolute bottom-0 right-1/4 h-96 w-96 rounded-full blur-3xl bg-sky-500/20"></div>
+        <section className="pt-32 pb-32 relative overflow-x-clip isolate">
+          {/* Header light: the brand colour cycle drifting behind the title */}
+          <div className="absolute inset-x-0 top-0 h-[40rem] -z-10">
+            <BrandAurora preset="hero" />
           </div>
 
           <div className="mx-auto max-w-7xl px-6">
-            <div className="text-center mb-14 animate-reveal">
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4">Insights</h1>
+            <div className="text-center mb-14 pt-16 animate-reveal">
+              <LogoMark size={40} assemble glow />
+              <div className="mt-8 text-sm font-semibold text-syz-purple-600">Get curious.</div>
+              <h1 className="mt-2 text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-4">
+                <span className="brand-text">Insights</span>
+              </h1>
               <p className="text-lg text-slate-600 max-w-2xl mx-auto">
                 Practical frameworks for owners and operators of small and mid-sized businesses. Free, and written to be used.
               </p>
@@ -61,7 +67,7 @@ export default function InsightsPage() {
                       aria-pressed={category === null}
                       className={`rounded-full border px-4 py-1.5 text-sm transition-all duration-200 ${
                         category === null
-                          ? 'border-violet-400/60 bg-violet-500/20 text-slate-900'
+                          ? 'brand-fill border-transparent text-white shadow-md shadow-syz-violet/20'
                           : 'border-slate-200 bg-white/70 text-slate-600 hover:border-slate-300 hover:text-violet-700'
                       }`}
                     >
@@ -75,7 +81,7 @@ export default function InsightsPage() {
                         aria-pressed={category === item}
                         className={`rounded-full border px-4 py-1.5 text-sm transition-all duration-200 ${
                           category === item
-                            ? 'border-violet-400/60 bg-violet-500/20 text-slate-900'
+                            ? 'brand-fill border-transparent text-white shadow-md shadow-syz-violet/20'
                             : 'border-slate-200 bg-white/70 text-slate-600 hover:border-slate-300 hover:text-violet-700'
                         }`}
                       >
@@ -86,9 +92,10 @@ export default function InsightsPage() {
                 )}
 
                 {!category && featured && (
-                  <div className="mb-10">
+                  <>
                     <InsightCard article={featured} featured headingLevel="h2" />
-                  </div>
+                    <LogoDivider className="my-14 !px-0" />
+                  </>
                 )}
 
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -97,6 +104,7 @@ export default function InsightsPage() {
                       key={article.slug}
                       article={article}
                       headingLevel="h2"
+                      variant={idx}
                       style={{ animationDelay: `${Math.min(idx, 6) * 0.08}s` }}
                     />
                   ))}

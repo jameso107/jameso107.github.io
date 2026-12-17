@@ -15,12 +15,21 @@ html.intro-pending body::after {
 }
 
 /* While the intro plays (classes on .site-shell, set by HomePage.jsx) the
-   header logo, header text and hero copy are hidden. The opening's colour
-   bloom melts into the hero's aurora, then the header fades in. */
-.intro-playing [data-intro-logo] {
+   header logo, header text and hero copy are hidden. The animation flies its
+   bodies onto the hero's aligned bodies, then the real ones and the header
+   logo appear in their place. */
+.intro-playing [data-intro-logo],
+.intro-playing [data-intro-orbit-body] {
   visibility: hidden;
 }
 
+/* The opening lands its bodies on the hero's aligned bodies; the orbit
+   tracks and the header logo then fade in around them. */
+.intro-playing [data-intro-orbit-tracks] {
+  opacity: 0;
+}
+
+.intro-done [data-intro-orbit-tracks],
 .intro-done [data-intro-logo] {
   animation: intro-fade-in 0.9s ease both;
 }
@@ -524,43 +533,11 @@ body {
   }
 }
 
-/* Results showcase: the active tab's bar fills over the slide's duration. */
-.slide-progress {
-  transform-origin: left center;
-  animation: slide-progress var(--dur, 6s) linear both;
-}
-
-.slide-paused .slide-progress {
-  animation-play-state: paused;
-}
-
-@keyframes slide-progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-/* Opening: a colour bloom that opens into the hero's aurora. */
-.opening-orb {
-  background: conic-gradient(from 0deg, #8b5cf6, #9333ea, #3b82f6, #0ea5e9, #22d3ee, #8b5cf6);
-  animation: opening-spin 2.4s linear infinite, opening-grow 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-@keyframes opening-spin {
-  to { rotate: 360deg; }
-}
-
-@keyframes opening-grow {
-  from { transform: scale(0.15); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .brand-text,
   .brand-fill,
   .brand-hue,
-  .brand-aurora > span,
-  .slide-progress,
-  .opening-orb {
+  .brand-aurora > span {
     animation: none;
   }
 
@@ -571,5 +548,118 @@ body {
     transition: none;
     opacity: 1;
     transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------------
+   Logo as a visual system. The mark's three bodies (white, violet, sky) are
+   reused across the site: dividers between sections, step icons, card art
+   and page headers. Each body sits at its place in the logo (--fx) and can
+   be spread apart along the axis (--sx); a section that scrolls into view
+   (useInView) pulls them together into the mark.
+   ------------------------------------------------------------------------ */
+.logo-orb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%) translateX(var(--fx, 0));
+  transition:
+    transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.6s ease,
+    box-shadow 0.6s ease;
+  transition-delay: var(--od, 0s);
+}
+
+.logo-spread .logo-orb,
+.will-rise:not(.is-in) .logo-orb {
+  transform: translate(-50%, -50%) translateX(var(--sx, 0));
+}
+
+.orb-white {
+  background-image: linear-gradient(to bottom right, #ffffff, #e2e8f0);
+  box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.7), 0 0 14px rgba(100, 116, 139, 0.35);
+}
+
+.orb-violet {
+  background-image: linear-gradient(to bottom right, #8b5cf6, #9333ea);
+  box-shadow: 0 0 22px rgba(167, 139, 250, 0.9);
+}
+
+.orb-sky {
+  background-image: linear-gradient(to bottom right, #38bdf8, #0284c7);
+  box-shadow: 0 0 14px rgba(14, 165, 233, 0.8);
+}
+
+/* A body that hasn't joined yet: a faint dashed outline. */
+.orb-ghost {
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+  outline: 1.5px dashed rgba(148, 163, 184, 0.8);
+  outline-offset: -1.5px;
+}
+
+/* Divider lines draw out from the mark. */
+.divider-line {
+  transition: transform 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.25s;
+}
+
+.will-rise:not(.is-in) .divider-line {
+  transform: scaleX(0);
+}
+
+/* Card art: logo bodies float gently, and line up when the card is hovered
+   or focused. */
+.art-orb {
+  position: absolute;
+  left: var(--rx);
+  top: var(--ry);
+  translate: -50% -50%;
+  transition: left 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), top 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.group:hover .art-orb,
+.group:focus-visible .art-orb {
+  left: var(--ax);
+  top: var(--ay);
+}
+
+.art-orb > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  animation: orb-float 5s ease-in-out infinite var(--fd, 0s);
+}
+
+.art-axis {
+  transform: scaleX(0);
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+}
+
+.group:hover .art-axis,
+.group:focus-visible .art-axis {
+  transform: scaleX(1);
+}
+
+@keyframes orb-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-orb,
+  .divider-line,
+  .art-orb,
+  .art-axis {
+    transition: none;
+  }
+
+  .will-rise:not(.is-in) .divider-line {
+    transform: none;
+  }
+
+  .art-orb > span {
+    animation: none;
   }
 }

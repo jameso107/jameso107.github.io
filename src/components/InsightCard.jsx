@@ -1,37 +1,48 @@
 import { Link } from 'react-router-dom'
 import SpotlightCard from './SpotlightCard'
+import OrbArt from './brand/OrbArt'
 import { insightPath } from '../data/routeMeta'
 
-// One article card. `featured` renders the large hero variant used at the top
-// of /insights/. No dates anywhere, by design: articles are evergreen.
-export default function InsightCard({ article, featured = false, style, headingLevel = 'h3' }) {
+// One article card, led by its own arrangement of the logo's bodies
+// (OrbArt), which line up on an axis when the card is hovered or focused.
+// `featured` renders the large variant at the top of /insights/, art beside
+// the words. No dates anywhere, by design: articles are evergreen.
+export default function InsightCard({ article, featured = false, style, headingLevel = 'h3', className = 'animate-reveal', variant }) {
   const Heading = headingLevel
   const href = `${insightPath(article.slug)}/`
+  const meta = (
+    <span className="text-sm text-slate-500">
+      {article.category} · {article.readingMinutes} min read
+    </span>
+  )
+  const arrow = (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">
+      <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
 
   if (featured) {
     return (
       <SpotlightCard
         spotlightColor="rgba(167, 139, 250, 0.16)"
-        className="group rounded-3xl bg-gradient-to-br from-violet-500/15 via-white/70 to-sky-500/10 backdrop-blur-sm border border-slate-200 hover:border-slate-300 transition-all duration-500 hover:shadow-2xl animate-reveal overflow-hidden"
+        className={`group rounded-3xl bg-white/75 backdrop-blur-sm border border-slate-200 hover:border-slate-300 transition-all duration-500 hover:shadow-2xl hover:shadow-syz-violet/10 overflow-hidden ${className}`}
         style={style}
       >
-        <Link to={href} className="relative z-10 block p-8 md:p-12">
-          <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-500 mb-6">
-            <span className="rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1 text-violet-700">Featured</span>
-            <span>{article.category}</span>
-            <span aria-hidden="true">·</span>
-            <span>{article.readingMinutes} min read</span>
+        <Link to={href} className="group relative z-10 grid md:grid-cols-[1.1fr_1fr]">
+          <div className="order-2 flex flex-col justify-center p-8 md:order-1 md:p-12">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="brand-fill rounded-full px-3 py-1 text-xs font-semibold text-white">Featured</span>
+              {meta}
+            </div>
+            <Heading className="mt-5 text-3xl md:text-4xl font-extrabold leading-tight tracking-tight text-slate-900 transition-colors duration-300 group-hover:text-syz-purple-600">
+              {article.title}
+            </Heading>
+            <p className="mt-4 text-lg text-slate-600 leading-relaxed">{article.dek}</p>
+            <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-syz-purple-600">
+              Read the article {arrow}
+            </span>
           </div>
-          <Heading className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-slate-900 leading-tight group-hover:text-violet-700 transition-colors duration-300 max-w-4xl">
-            {article.title}
-          </Heading>
-          <p className="mt-6 text-lg md:text-xl text-slate-600 leading-relaxed max-w-3xl">{article.dek}</p>
-          <span className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-violet-700 group-hover:text-violet-900 transition-colors duration-300">
-            Read the article
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">
-              <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
+          <OrbArt seed={article.slug} variant={4} size={88} className="order-1 h-56 md:order-2 md:h-full md:min-h-[22rem]" />
         </Link>
       </SpotlightCard>
     )
@@ -40,25 +51,20 @@ export default function InsightCard({ article, featured = false, style, headingL
   return (
     <SpotlightCard
       spotlightColor="rgba(56, 189, 248, 0.14)"
-      className="group rounded-3xl bg-gradient-to-br from-white to-white/60 backdrop-blur-sm border border-slate-200 hover:border-slate-300 transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl animate-reveal overflow-hidden flex"
+      className={`group rounded-3xl bg-white/75 backdrop-blur-sm border border-slate-200 hover:border-slate-300 transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl hover:shadow-syz-violet/10 overflow-hidden flex ${className}`}
       style={style}
     >
-      <Link to={href} className="relative z-10 flex flex-col p-6 md:p-7 flex-1">
-        <div className="flex items-center gap-3 text-xs font-mono text-slate-500 mb-4">
-          <span>{article.category}</span>
-          <span aria-hidden="true">·</span>
-          <span>{article.readingMinutes} min read</span>
+      <Link to={href} className="group relative z-10 flex flex-1 flex-col">
+        <OrbArt seed={article.slug} variant={variant} className="h-40" />
+        <div className="flex flex-1 flex-col p-6 md:p-7">
+          {meta}
+          <Heading className="mt-2 text-xl font-bold leading-snug text-slate-900 transition-colors duration-300 group-hover:text-syz-purple-600">
+            {article.title}
+          </Heading>
+          <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-syz-purple-600">
+            Read {arrow}
+          </span>
         </div>
-        <Heading className="text-xl font-bold text-slate-900 leading-snug group-hover:text-violet-700 transition-colors duration-300">
-          {article.title}
-        </Heading>
-        <p className="mt-3 text-sm text-slate-600 leading-relaxed flex-1">{article.dek}</p>
-        <span className="mt-5 inline-flex items-center gap-1 text-sm text-violet-600 group-hover:text-violet-700 transition-colors duration-300">
-          Read more
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">
-            <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
       </Link>
     </SpotlightCard>
   )

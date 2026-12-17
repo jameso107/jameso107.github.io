@@ -7,6 +7,7 @@ import Services from '../components/Services'
 import Results from '../components/Results'
 import GetCurious from '../components/GetCurious'
 import JoinUs from '../components/JoinUs'
+import LogoDivider from '../components/brand/LogoDivider'
 import FAQ from '../components/FAQ'
 import Contact from '../components/Contact'
 import Footer from '../components/Footer'
@@ -45,8 +46,8 @@ const releaseIntro = () => {
 
 // Intro phase → classes on .site-shell, which the intro rules in index.css key
 // off. 'off' is the server render, repeat visits and reduced motion; a first
-// visit runs 'playing' → 'revealed' (hero copy rises in) → 'done' (the header
-// fades in).
+// visit runs 'playing' → 'revealed' (hero copy rises in) → 'done' (the real
+// hero bodies and header logo take over from the animation at the same pixels).
 const SHELL_CLASS = {
   off: 'animate-reveal',
   playing: 'intro-playing',
@@ -106,9 +107,12 @@ export default function HomePage() {
           <Hero />
           <Definition />
           <Services />
+          <LogoDivider />
           <Results />
+          <LogoDivider />
           <GetCurious />
           <JoinUs />
+          <LogoDivider className="mt-16" />
           <FAQ items={homeFaq} />
           <Contact />
         </main>

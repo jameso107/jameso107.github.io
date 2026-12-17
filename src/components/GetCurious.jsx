@@ -2,11 +2,11 @@ import { Link } from 'react-router-dom'
 import { getAllInsights } from '../data/insights'
 import { insightPath } from '../data/routeMeta'
 import useInView from '../hooks/useInView'
+import OrbArt from './brand/OrbArt'
 
-// "Get curious": the three most-read Insights, nothing else. Each card's
-// accent bar is a different stop on the brand colour cycle and stretches on
-// hover.
-const ACCENTS = ['from-syz-violet-500 to-syz-purple-600', 'from-syz-blue to-syz-sky', 'from-syz-sky to-syz-cyan']
+// "Get curious": the three most-read Insights. Each card leads with its own
+// arrangement of the logo's bodies (OrbArt), which line up when the card is
+// hovered; the words are just the title.
 
 export default function GetCurious() {
   const ref = useInView()
@@ -21,14 +21,11 @@ export default function GetCurious() {
             <h2 className="rise text-4xl font-extrabold tracking-tight text-syz-ink md:text-5xl">
               Get <span className="brand-text">curious</span>.
             </h2>
-            <p className="rise mt-4 max-w-xl text-lg text-syz-muted" style={{ '--i': 1 }}>
-              Plain-English reads on putting AI to work.
-            </p>
           </div>
           <Link
             to="/insights/"
             className="rise inline-flex shrink-0 items-center gap-2 font-semibold text-syz-purple-600 transition-colors hover:text-syz-violet-500"
-            style={{ '--i': 2 }}
+            style={{ '--i': 1 }}
           >
             All insights <span aria-hidden="true">→</span>
           </Link>
@@ -36,21 +33,18 @@ export default function GetCurious() {
 
         <ul className="mt-12 grid gap-6 md:grid-cols-3">
           {articles.map((a, i) => (
-            <li key={a.slug} className="rise flex" style={{ '--i': i + 3 }}>
+            <li key={a.slug} className="rise flex" style={{ '--i': i + 2 }}>
               <Link
                 to={`${insightPath(a.slug)}/`}
-                className="group flex flex-1 flex-col rounded-3xl border border-slate-200 bg-white/70 p-7 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl hover:shadow-syz-violet/10"
+                className="group flex flex-1 flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white/70 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl hover:shadow-syz-violet/10"
               >
-                <span className={`block h-1 w-10 rounded-full bg-gradient-to-r transition-all duration-500 group-hover:w-20 ${ACCENTS[i]}`} />
-                <span className="mt-6 text-sm text-syz-muted-2">
-                  {a.category} · {a.readingMinutes} min read
-                </span>
-                <h3 className="mt-2 text-xl font-bold leading-snug text-syz-ink transition-colors group-hover:text-syz-purple-600">
-                  {a.title}
-                </h3>
-                <span className="mt-auto pt-6 text-sm font-semibold text-syz-purple-600">
-                  Read <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-x-1">→</span>
-                </span>
+                <OrbArt seed={a.slug} variant={i} className="h-44" />
+                <div className="flex flex-1 flex-col p-6">
+                  <span className="text-sm text-syz-muted-2">{a.category}</span>
+                  <h3 className="mt-1 text-lg font-bold leading-snug text-syz-ink transition-colors group-hover:text-syz-purple-600">
+                    {a.title}
+                  </h3>
+                </div>
               </Link>
             </li>
           ))}

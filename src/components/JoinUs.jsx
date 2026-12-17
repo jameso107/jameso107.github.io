@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom'
 import BrandAurora from './BrandAurora'
 import useInView from '../hooks/useInView'
+import LogoMark from './brand/LogoMark'
 
-// "Join us": one line and one button on a deep band lit by the brand colour
-// cycle, the only dark moment on the page.
+// "Join us": the mark, one line and one button on a deep band lit by the
+// brand colour cycle, the only dark moment on the page. The mark's bodies
+// come together as the band scrolls in.
 export default function JoinUs() {
   const ref = useInView()
 
@@ -11,9 +13,10 @@ export default function JoinUs() {
     <section id="join" ref={ref} className="px-4 py-12 sm:px-6">
       <div className="rise relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] bg-[#1e1b4b] px-8 py-20 text-center isolate md:py-28">
         <BrandAurora preset="band" className="-z-10" />
-        <h2 className="text-4xl font-extrabold tracking-tight text-white md:text-6xl">Join us.</h2>
-        <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/80">
-          We’re hiring people who love figuring things out. Real client problems from day one.
+        <LogoMark size={44} glow />
+        <h2 className="mt-8 text-4xl font-extrabold tracking-tight text-white md:text-6xl">Join us.</h2>
+        <p className="mx-auto mt-4 max-w-md text-lg leading-relaxed text-white/80">
+          We’re hiring people who love figuring things out.
         </p>
         <Link
           to="/careers/"
