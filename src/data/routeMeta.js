@@ -9,7 +9,7 @@
 //                                     and llms.txt from that list
 //
 // Canonicals carry a trailing slash on purpose: GitHub Pages serves these as
-// directory indexes and 301s /careers -> /careers/. Naming the URL that
+// directory indexes and 301s /team -> /team/. Naming the URL that
 // actually returns 200 keeps canonical, sitemap, and served URL in agreement.
 
 import { getAllInsights } from './insights'
@@ -105,14 +105,6 @@ export const routeMeta = {
       'AI consultants, AI consulting team, AI strategy consultants, AI implementation experts, Michigan AI consultants, Midwest AI consultants, University of Michigan',
     canonicalUrl: `${SITE_URL}/team/`,
   },
-  '/careers': {
-    title: 'Careers in AI Consulting',
-    description:
-      "Join Syzygy. We're looking for driven people who want to solve real business problems with AI and other emerging technologies. Michigan-based, remote-friendly.",
-    keywords:
-      'AI consulting jobs, AI careers Michigan, AI internship, AI engineer jobs, Ann Arbor AI jobs, AI consulting careers, work in AI',
-    canonicalUrl: `${SITE_URL}/careers/`,
-  },
   '/insights': {
     title: 'Insights for Small & Mid-Sized Businesses',
     description:
@@ -160,8 +152,8 @@ export const getPrerenderRoutes = () => [
   })),
 ]
 
-// Retired URLs -> their replacements: old blog URLs -> insights URLs, and the
-// old /pricing/ page -> /services/. GitHub Pages cannot 301, so the build
+// Retired URLs -> their replacements: old blog URLs -> insights URLs, the
+// old /pricing/ page -> /services/, and the retired /careers/ page -> home. GitHub Pages cannot 301, so the build
 // emits an HTML stub with a meta refresh + canonical at each of these paths.
 // Only URLs that were ever live belong here.
 const LEGACY_BLOG_SLUGS = ['harnessing-ai-aptitude-midwest-small-business']
@@ -171,6 +163,7 @@ export const getLegacyRedirects = () => {
   return [
     { from: '/pricing', to: `${SITE_URL}/services/` },
     { from: '/blog', to: `${SITE_URL}/insights/` },
+    { from: '/careers', to: `${SITE_URL}/` },
     ...LEGACY_BLOG_SLUGS.map((slug) => ({
       from: `/blog/${slug}`,
       // If the migrated article is ever missing from a build, land on the index

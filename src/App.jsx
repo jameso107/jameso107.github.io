@@ -1,10 +1,9 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import HomePage from './pages/HomePage'
 import CaseStudiesPage from './pages/CaseStudiesPage'
 import ProcessPage from './pages/ProcessPage'
 import ServicesPage from './pages/ServicesPage'
 import TeamPage from './pages/TeamPage'
-import CareersPage from './pages/CareersPage'
 import InsightsPage from './pages/InsightsPage'
 import InsightPage from './pages/InsightPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -26,7 +25,8 @@ export function AppRoutes() {
         <Route path="/process" element={<ProcessPage />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/team" element={<TeamPage />} />
-        <Route path="/careers" element={<CareersPage />} />
+        {/* Retired page: the build also writes a redirect stub at /careers/ */}
+        <Route path="/careers" element={<Navigate to="/" replace />} />
         <Route path="/insights" element={<InsightsPage />} />
         <Route path="/insights/:slug" element={<InsightPage />} />
         <Route path="*" element={<NotFoundPage />} />

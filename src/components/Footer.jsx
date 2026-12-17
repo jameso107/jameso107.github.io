@@ -7,7 +7,6 @@ const footerLinks = [
   { to: '/services/', label: 'Services' },
   { to: '/insights/', label: 'Insights' },
   { to: '/team/', label: 'Our Team' },
-  { to: '/careers/', label: 'Careers' },
 ]
 
 // Baked in at build time (vite.config.js `define`) so the prerendered HTML and

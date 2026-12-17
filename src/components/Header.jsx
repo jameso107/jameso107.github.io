@@ -11,7 +11,6 @@ export const navLinks = [
   { to: '/services/', label: 'Services' },
   { to: '/insights/', label: 'Insights' },
   { to: '/team/', label: 'Our Team' },
-  { to: '/careers/', label: 'Careers' },
 ]
 
 export default function Header() {

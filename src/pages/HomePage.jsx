@@ -1,4 +1,6 @@
-import { useLayoutEffect, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+
+import OpeningAnimation from '../components/OpeningAnimation'
 
 import Header from '../components/Header'
 import Hero from '../components/Hero'
@@ -6,7 +8,6 @@ import Definition from '../components/Definition'
 import Services from '../components/Services'
 import Results from '../components/Results'
 import GetCurious from '../components/GetCurious'
-import JoinUs from '../components/JoinUs'
 import LogoDivider from '../components/brand/LogoDivider'
 import FAQ from '../components/FAQ'
 import Contact from '../components/Contact'
@@ -17,21 +18,75 @@ import { homeFaq } from '../data/faqs'
 import { services } from '../data/services'
 import { graph, organizationSchema, websiteSchema, serviceSchema, faqSchema } from '../utils/structuredData'
 
+const OPENING_KEY = 'openingAnimationShown'
+const TITLE_MS = 4050 // the headline's period lands at ~4.1s; the axis starts as it settles
+
+const media = (query) => {
+  try {
+    return window.matchMedia(query).matches
+  } catch {
+    return false
+  }
+}
+
+const openingAlreadyShown = () => {
+  try {
+    return Boolean(sessionStorage.getItem(OPENING_KEY))
+  } catch {
+    return true // storage blocked: never trap the visitor behind the opening
+  }
+}
+
+// index.html covers the prerendered page before first paint when an intro
+// is about to play; this lifts the cover once the intro owns the screen.
+const releaseCover = () => document.documentElement.classList.remove('intro-pending')
+
 export default function HomePage() {
-  // 'title': only the headline is visible while it assembles.
-  // 'align': the headline has settled; the syzygy axis draws out beneath it and
-  //          the rest of the page unfolds from that line (see index.css).
+  // The homepage entrance, as classes on .site-shell (rules in index.css):
+  //   'opening'  first visit this session: the logo's bodies orbit, align and
+  //              fly into the header logo (OpeningAnimation) over a blank page.
+  //   'title'    only the headline (and the header logo) on screen while the
+  //              headline's words fly in. Desktop only.
+  //   'align'    the headline has settled; the syzygy axis draws out beneath
+  //              it and the rest of the page unfolds from that line.
+  // null: no intro (server render, reduced motion, or after a phone's opening).
   const [introPhase, setIntroPhase] = useState(null)
+  const timer = useRef(0)
+
+  const startTitle = useCallback(() => {
+    if (!media('(min-width: 768px) and (prefers-reduced-motion: no-preference)')) {
+      setIntroPhase(null)
+      return
+    }
+    setIntroPhase('title')
+    timer.current = window.setTimeout(() => setIntroPhase('align'), TITLE_MS)
+  }, [])
+
+  const handleOpeningComplete = useCallback(() => {
+    try {
+      sessionStorage.setItem(OPENING_KEY, 'true')
+    } catch {
+      /* storage blocked */
+    }
+    startTitle()
+  }, [startTitle])
 
   useLayoutEffect(() => {
-    const shouldPlay = window.matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)').matches
-    if (!shouldPlay) return undefined
-
-    setIntroPhase('title')
-    // The period lands at ~4.1s; the axis starts the moment it settles.
-    const timer = window.setTimeout(() => setIntroPhase('align'), 4050)
-    return () => window.clearTimeout(timer)
-  }, [])
+    if (media('(prefers-reduced-motion: reduce)')) {
+      releaseCover()
+      return undefined
+    }
+    if (openingAlreadyShown()) {
+      startTitle()
+      releaseCover()
+    } else {
+      setIntroPhase('opening') // OpeningAnimation releases the cover on its first frame
+    }
+    return () => {
+      window.clearTimeout(timer.current)
+      releaseCover()
+    }
+  }, [startTitle])
 
   const structuredData = graph(
     organizationSchema,
@@ -43,6 +98,7 @@ export default function HomePage() {
   return (
     <div className="gradient min-h-screen text-slate-800 selection:bg-violet-200 selection:text-slate-900">
       <SEO {...routeMeta['/']} structuredData={structuredData} />
+      {introPhase === 'opening' && <OpeningAnimation onStart={releaseCover} onComplete={handleOpeningComplete} />}
       <div className={`site-shell isolate${introPhase ? ` homepage-intro homepage-intro-${introPhase}` : ''}`}>
         <Header />
         <main>
@@ -53,7 +109,6 @@ export default function HomePage() {
           <Results />
           <LogoDivider />
           <GetCurious />
-          <JoinUs />
           <LogoDivider className="mt-16" />
           <FAQ items={homeFaq} />
           <Contact />

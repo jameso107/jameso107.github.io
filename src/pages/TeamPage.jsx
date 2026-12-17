@@ -219,29 +219,6 @@ export default function TeamPage() {
             ))}
           </div>
 
-          {/* Recruiting now lives on /careers */}
-          <div className="mt-14 text-center animate-reveal" style={{ animationDelay: '0.2s' }}>
-            <Link
-              to="/careers/"
-              className="group inline-flex items-center gap-2 text-slate-500 transition-colors duration-300 hover:text-violet-700"
-            >
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-violet-400 opacity-75"></span>
-                <span className="relative inline-flex size-2 rounded-full bg-violet-400"></span>
-              </span>
-              <span>We&apos;re hiring &mdash; see open roles and apply</span>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
-              >
-                <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </Link>
-          </div>
         </div>
       </section>
 
