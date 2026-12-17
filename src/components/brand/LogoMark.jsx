@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react'
 //   spread    hold the bodies apart along the axis instead of in the mark.
 //   assemble  start spread and pull together just after mount (page headers).
 // With neither, the bodies wait apart while their section is off screen and
-// come together as it scrolls in (the .will-rise rules in index.css).
+// come together as it scrolls in (the .will-rise rules in src/styles/scroll-rise.css).
 const BODIES = [
   { key: 'white', scale: 0.8, fx: -0.6, sx: -1.9, order: 2, delay: '0.1s' },
   { key: 'violet', scale: 1, fx: 0, sx: 0, order: 0, delay: '0s' },

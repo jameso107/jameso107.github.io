@@ -12,7 +12,7 @@ import { useEffect, useRef } from 'react'
 //
 // Drawn imperatively (a canvas plus three positioned divs) on one rAF loop.
 // While it plays, HomePage hides the page (the homepage-intro-opening rules
-// in index.css), and the callbacks hand over:
+// in src/styles/landing-intro.css), and the callbacks hand over:
 //   onStart     the first frame is on screen, so the pre-paint cover can go
 //   onComplete  the bodies sit exactly on the header logo's orbs and the
 //               word on the headline's "Aligning"; show the real ones and
@@ -41,7 +41,7 @@ const BODIES = [
   {
     key: 'white', orb: 'white', size: 76, r: 120, phase: 0, period: 3.0 / SPEED, alignX: 78,
     trail: '148,163,184',
-    // The shared logo-body style (index.css), which the dark theme's
+    // The shared logo-body style (src/styles/logo-system.css), which the dark theme's
     // from-white override doesn't touch, so it stays white.
     className: 'orb-white',
   },
@@ -57,7 +57,7 @@ const BODIES = [
   },
 ]
 
-// The page's ground (index.css --page-bg, light or dark theme), so the
+// The page's ground (src/styles/theme.css --page-bg, light or dark theme), so the
 // intro's last frame is the page itself.
 const pageBackground = () =>
   getComputedStyle(document.documentElement).getPropertyValue('--page-bg').trim() || '#f0edfe'

@@ -19,10 +19,12 @@ export default function Header() {
   const location = useLocation()
 
   useEffect(() => {
+    // Passive, and React skips the re-render unless the value flips.
     const handleScroll = () => {
       setScrolled(window.scrollY > 20)
     }
-    window.addEventListener('scroll', handleScroll)
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 

@@ -1,5 +1,5 @@
 // Soft, drifting light that walks the brand colour cycle (see .brand-aurora
-// in index.css). Each blob starts at a different point in the cycle, so the
+// in src/styles/brand-cycle.css). Each blob starts at a different point in the cycle, so the
 // mix of violet, purple, blue, sky and cyan is always changing.
 const PRESETS = {
   hero: [
