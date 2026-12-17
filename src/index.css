@@ -663,3 +663,15 @@ body {
     animation: none;
   }
 }
+
+/* "Start a project" ship docking on the contact form (LaunchShip.jsx): a
+   ring of the brand colour cycle pulses out from the form. */
+.ship-docked {
+  animation: ship-docked 1.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes ship-docked {
+  0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.55), 0 0 0 0 rgba(14, 165, 233, 0.35); }
+  40% { box-shadow: 0 0 0 10px rgba(139, 92, 246, 0.25), 0 0 40px 12px rgba(14, 165, 233, 0.25); }
+  100% { box-shadow: 0 0 0 22px rgba(139, 92, 246, 0), 0 0 60px 24px rgba(14, 165, 233, 0); }
+}

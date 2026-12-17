@@ -10,6 +10,7 @@ import InsightPage from './pages/InsightPage'
 import NotFoundPage from './pages/NotFoundPage'
 import ScrollToTop from './components/ScrollToTop'
 import Analytics from './components/Analytics'
+import LaunchShip from './components/brand/LaunchShip'
 
 // Router-agnostic tree. The browser wraps it in <BrowserRouter> (below); the
 // prerender step wraps it in <StaticRouter> (src/entry-server.jsx).
@@ -18,6 +19,7 @@ export function AppRoutes() {
     <>
       <Analytics />
       <ScrollToTop />
+      <LaunchShip />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/case-studies" element={<CaseStudiesPage />} />
