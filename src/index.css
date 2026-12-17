@@ -15,21 +15,12 @@ html.intro-pending body::after {
 }
 
 /* While the intro plays (classes on .site-shell, set by HomePage.jsx) the
-   header logo, header text and hero copy are hidden. The animation flies its bodies onto
-   the logo and fades its starfield away to the page, then the real logo
-   appears in their place. */
-.intro-playing [data-intro-logo],
-.intro-playing [data-intro-orbit-body] {
+   header logo, header text and hero copy are hidden. The opening's colour
+   bloom melts into the hero's aurora, then the header fades in. */
+.intro-playing [data-intro-logo] {
   visibility: hidden;
 }
 
-/* The opening lands its bodies on the hero's aligned bodies; the orbit
-   tracks and the header logo then fade in around them. */
-.intro-playing [data-intro-orbit-tracks] {
-  opacity: 0;
-}
-
-.intro-done [data-intro-orbit-tracks],
 .intro-done [data-intro-logo] {
   animation: intro-fade-in 0.9s ease both;
 }
@@ -423,66 +414,162 @@ body {
 }
 
 
-/* "What we do" carousel: the cards drift slowly to the right on a loop.
-   The track holds the card set twice, so sliding it from -50% to 0 lands on
-   an identical frame and the loop has no seam. Hover or keyboard focus
-   pauses it; with reduced motion it becomes a plain sideways scroller. */
-.services-marquee {
-  overflow-x: clip;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+/* ------------------------------------------------------------------------
+   Brand colour cycle. Every moving colour on the homepage runs through the
+   same approved Design System sequence: violet-500 → purple-600 → blue →
+   sky → cyan and back. Text uses the deeper stops only (sky-600 instead of
+   cyan) so it stays readable on the light ground.
+   ------------------------------------------------------------------------ */
+:root {
+  --cycle-text: linear-gradient(90deg, #8b5cf6, #9333ea, #3b82f6, #0284c7, #8b5cf6);
+  --cycle-fill: linear-gradient(90deg, #8b5cf6, #9333ea, #3b82f6, #0ea5e9, #22d3ee, #8b5cf6);
 }
 
-.services-marquee-track {
-  display: flex;
-  width: max-content;
-  animation: services-drift var(--marquee-duration, 120s) linear infinite;
+/* Gradient text that slowly pans through the cycle. Offset words with a
+   negative animation-delay so neighbours never match. */
+.brand-text {
+  background-image: var(--cycle-text);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brand-pan 10s linear infinite;
 }
 
-.services-marquee:hover .services-marquee-track,
-.services-marquee:focus-within .services-marquee-track {
-  animation-play-state: paused;
+/* The same cycle as a fill: lines, bars, buttons, accents. */
+.brand-fill {
+  background-image: var(--cycle-fill);
+  background-size: 200% 100%;
+  animation: brand-pan 10s linear infinite;
 }
 
-@keyframes services-drift {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
+@keyframes brand-pan {
+  from { background-position: 0% 0; }
+  to { background-position: 200% 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .services-marquee {
-    overflow-x: auto;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
-  .services-marquee-track {
-    animation: none;
-  }
-
-  .services-marquee [data-marquee-copy] {
-    display: none;
-  }
+/* A solid colour that walks the cycle (dots, nodes, blobs). */
+.brand-hue {
+  animation: brand-hue 16s linear infinite;
 }
 
-/* Hero: the underline under "your business" draws in once the hero copy is
-   showing (held while the opening animation plays). */
-.hero-underline {
+@keyframes brand-hue {
+  0%, 100% { background-color: #8b5cf6; }
+  20% { background-color: #9333ea; }
+  40% { background-color: #3b82f6; }
+  60% { background-color: #0ea5e9; }
+  80% { background-color: #22d3ee; }
+}
+
+/* Aurora: a few large blurred blobs, each walking the colour cycle at a
+   different point and drifting slowly, so the light is always shifting. */
+.brand-aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.brand-aurora > span {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  translate: -50% -50%;
+  filter: blur(var(--blur, 80px));
+  opacity: var(--o, 0.4);
+  animation:
+    brand-hue 18s linear infinite var(--d, 0s),
+    aurora-drift var(--t, 20s) ease-in-out infinite alternate var(--d, 0s);
+}
+
+@keyframes aurora-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(var(--dx, 8%), var(--dy, -6%)) scale(1.18); }
+}
+
+/* Scroll-in: elements with .rise settle into place when their section
+   scrolls into view. useInView adds .will-rise to a section that starts off
+   screen, then .is-in when it arrives, so the prerendered HTML (and a page
+   whose script never runs) always shows everything. --i staggers siblings. */
+.rise {
+  transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 110ms);
+}
+
+.will-rise:not(.is-in) .rise {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+/* "How we work": the line draws across, then each step lands on it. */
+.steps-line {
   transform-origin: left center;
-  animation: hero-underline 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both;
+  transition: transform 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
 }
 
-.intro-playing:not(.intro-revealed) .hero-underline {
+.will-rise:not(.is-in) .steps-line {
+  transform: scaleX(0);
+}
+
+@media (max-width: 767px) {
+  .steps-line {
+    transform-origin: center top;
+  }
+
+  .will-rise:not(.is-in) .steps-line {
+    transform: scaleY(0);
+  }
+}
+
+/* Results showcase: the active tab's bar fills over the slide's duration. */
+.slide-progress {
+  transform-origin: left center;
+  animation: slide-progress var(--dur, 6s) linear both;
+}
+
+.slide-paused .slide-progress {
   animation-play-state: paused;
 }
 
-@keyframes hero-underline {
+@keyframes slide-progress {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
 
+/* Opening: a colour bloom that opens into the hero's aurora. */
+.opening-orb {
+  background: conic-gradient(from 0deg, #8b5cf6, #9333ea, #3b82f6, #0ea5e9, #22d3ee, #8b5cf6);
+  animation: opening-spin 2.4s linear infinite, opening-grow 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes opening-spin {
+  to { rotate: 360deg; }
+}
+
+@keyframes opening-grow {
+  from { transform: scale(0.15); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-underline {
+  .brand-text,
+  .brand-fill,
+  .brand-hue,
+  .brand-aurora > span,
+  .slide-progress,
+  .opening-orb {
     animation: none;
+  }
+
+  .rise,
+  .steps-line,
+  .will-rise:not(.is-in) .rise,
+  .will-rise:not(.is-in) .steps-line {
+    transition: none;
+    opacity: 1;
+    transform: none;
   }
 }

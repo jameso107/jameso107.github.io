@@ -1,112 +1,74 @@
 import { Link } from 'react-router-dom'
-import SpotlightCard from './SpotlightCard'
-import { services, serviceUrl } from '../data/services'
+import { serviceUrl } from '../data/services'
+import useInView from '../hooks/useInView'
 
-const stacks = ['OpenAI', 'Gemini', 'Claude', 'Vercel', 'n8n']
-
-// The carousel track is one "lap" of cards shown twice (see the
-// .services-marquee rules in index.css). A lap repeats the services enough
-// times to stay wider than very wide screens, so the strip never shows a gap.
-const LAP_REPEATS = 2
-const lap = Array.from({ length: LAP_REPEATS }, () => services).flat()
-const track = [...lap, ...lap]
-
-function ServiceCard({ service, copy }) {
-  return (
-    <SpotlightCard
-      spotlightColor="rgba(167, 139, 250, 0.18)"
-      className="group mr-6 w-[300px] sm:w-[360px] shrink-0 rounded-3xl bg-gradient-to-br from-white to-white/60 backdrop-blur-sm p-6 border border-slate-200 hover:border-slate-300 transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl flex flex-col text-left"
-    >
-      {/* Gradient glow */}
-      <div className={`absolute inset-0 rounded-3xl bg-gradient-to-br ${service.gradient} opacity-0 group-hover:opacity-10 blur-xl transition-opacity duration-500`}></div>
-
-      <div className="relative z-10 flex flex-col flex-1">
-        <div className="text-xs text-syz-muted-2 font-mono uppercase tracking-[0.08em] mb-3">{service.type}</div>
-        <h3 className={`text-xl font-bold bg-gradient-to-r ${service.gradient} bg-clip-text text-transparent mb-3`}>
-          {service.title}
-        </h3>
-        <p className="text-sm text-syz-muted leading-relaxed flex-1">{service.description}</p>
-        {service.length && (
-          <div className="mt-4 text-xs text-syz-muted-2">{service.length}</div>
-        )}
-        <Link
-          to={serviceUrl(service.id)}
-          tabIndex={copy ? -1 : undefined}
-          className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-syz-purple-600 hover:text-syz-violet-500 transition-colors duration-300"
-        >
-          Service details
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4" aria-hidden="true">
-            <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </Link>
-      </div>
-    </SpotlightCard>
-  )
-}
+// "How we work": four steps on one line, read left to right (top to bottom
+// on a phone). The line draws across as the section arrives and each step
+// lands on it in turn, its node a different stop on the brand colour cycle.
+const STEPS = [
+  { id: 'training', verb: 'Learn', title: 'AI Training', line: 'Your team learns AI on its own work.', dot: 'from-syz-violet-500 to-syz-purple-600' },
+  { id: 'audit', verb: 'Find', title: 'AI Audit', line: 'We map how work moves and where AI fits.', dot: 'from-syz-purple-600 to-syz-blue' },
+  { id: 'custom-tools', verb: 'Build', title: 'Custom Tools', line: 'We build the tools that pay off.', dot: 'from-syz-blue to-syz-sky' },
+  { id: 'partnership', verb: 'Grow', title: 'Ongoing Partnership', line: 'We stay on as your AI advisor.', dot: 'from-syz-sky to-syz-cyan' },
+]
 
 export default function Services() {
+  const ref = useInView()
+
   return (
-    <section id="services" className="py-32 relative overflow-x-clip">
-      {/* Background effects */}
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute top-1/2 left-0 h-96 w-96 rounded-full blur-3xl bg-syz-violet/15"></div>
-        <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full blur-3xl bg-syz-sky/10"></div>
-      </div>
-
-      <div className="mx-auto max-w-3xl px-6 text-center animate-reveal">
-        <h2 className="text-4xl md:text-5xl font-extrabold text-syz-ink mb-6">
-          What we do
-        </h2>
-        <p className="text-lg text-syz-muted leading-relaxed mb-8">
-          Most teams start with hands-on training, an audit of how the business runs, or both. From there we build the tools that pay off and stay on as a partner if you want us.
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <span className="text-sm text-syz-muted-2 mr-1">Typical stacks:</span>
-          {stacks.map((stack) => (
-            <span
-              key={stack}
-              className="px-3 py-1.5 rounded-lg bg-white/70 border border-slate-200 text-xs text-syz-muted"
-            >
-              {stack}
-            </span>
-          ))}
-          <span className="px-3 py-1.5 rounded-lg bg-white/70 border border-slate-200 text-xs text-syz-muted">
-            and more
-          </span>
+    <section id="services" ref={ref} className="relative overflow-x-clip py-28 md:py-36">
+      <div className="mx-auto max-w-6xl px-6">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="rise text-4xl font-extrabold tracking-tight text-syz-ink md:text-5xl">
+            Start small. <span className="brand-text">Build what pays off.</span>
+          </h2>
+          <p className="rise mt-5 text-lg leading-relaxed text-syz-muted" style={{ '--i': 1 }}>
+            Most teams start with training, an audit, or both. From there we build and stay on as a partner.
+          </p>
         </div>
-      </div>
 
-      {/* Cards drift slowly to the right; hover or focus pauses them. Only
-          the first copy of each service is exposed to screen readers and the
-          keyboard. */}
-      <div className="services-marquee mt-14 py-6 animate-reveal" style={{ animationDelay: '0.15s' }}>
-        <ul className="services-marquee-track items-stretch" aria-label="Our services">
-          {track.map((service, idx) => {
-            const copy = idx >= services.length
-            return (
-              <li
-                key={`${service.id}-${idx}`}
-                className="flex"
-                aria-hidden={copy || undefined}
-                data-marquee-copy={copy || undefined}
+        <div className="relative mt-16 md:mt-20">
+          {/* The line the steps sit on */}
+          <div
+            className="steps-line brand-fill absolute left-6 top-6 bottom-6 w-[3px] rounded-full md:left-[12.5%] md:right-[12.5%] md:bottom-auto md:h-[3px] md:w-auto"
+            aria-hidden="true"
+          />
+          <ol className="relative grid gap-12 md:grid-cols-4 md:gap-8">
+          {STEPS.map((s, i) => (
+            <li
+              key={s.id}
+              className="rise relative flex gap-6 md:flex-col md:items-center md:gap-0 md:text-center"
+              style={{ '--i': i + 3 }}
+            >
+              <span
+                className={`relative z-10 flex size-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm font-bold text-white shadow-lg ${s.dot}`}
               >
-                <ServiceCard service={service} copy={copy} />
-              </li>
-            )
-          })}
-        </ul>
-      </div>
+                {i + 1}
+              </span>
+              <div className="md:mt-6">
+                <div className="text-sm font-semibold text-syz-purple-600">{s.verb}</div>
+                <h3 className="mt-1 text-xl font-bold text-syz-ink">{s.title}</h3>
+                <p className="mt-2 leading-relaxed text-syz-muted md:mx-auto md:max-w-[15rem]">{s.line}</p>
+                <Link
+                  to={serviceUrl(s.id)}
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-syz-purple-600 transition-colors hover:text-syz-violet-500"
+                >
+                  Learn more <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </li>
+          ))}
+          </ol>
+        </div>
 
-      <div className="mt-10 text-center">
-        <Link
-          to="/services/"
-          className="inline-flex items-center gap-2 text-syz-purple-600 hover:text-syz-violet-500 font-semibold transition-colors duration-300"
-        >
-          See all services
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4" aria-hidden="true">
-            <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </Link>
+        <div className="rise mt-16 text-center" style={{ '--i': 8 }}>
+          <Link
+            to="/services/"
+            className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white/70 px-6 py-3 font-semibold text-syz-ink transition-colors duration-300 hover:border-syz-violet-500 hover:text-syz-purple-600"
+          >
+            See all services <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       </div>
     </section>
   )

@@ -3,275 +3,190 @@ import { Link } from 'react-router-dom'
 import { POSITIONING } from '../data/routeMeta'
 import { serviceUrl } from '../data/services'
 
-// "What is Syzygy?" — the reader makes the syzygy happen. The section pins
-// while it scrolls past; the three bodies start scattered on their orbits and
-// lock into a line one by one (AI, then people, then your business). As each
-// locks, its word lights up in the definition and a link to the service that
-// serves it appears beneath it; when all three are aligned the axis joins
-// them and "syz·y·gy" glows. Hovering a body highlights its word, and the
-// other way round.
+// "What is Syzygy?" told one idea per screen. The section pins while it
+// scrolls past and steps through five short beats: the word, then AI, people
+// and your business each moving onto the line (with the service that does
+// that part), then the full alignment and what Syzygy is. The diagram above
+// the words only ever changes one thing at a time.
 //
-// The server render (and reduced motion) shows the finished, aligned state,
-// so the definition and links are always there to read.
+// Every step's text is real HTML in the server render; the server shows the
+// last step, so the definition is visible before the script runs.
 const BODIES = [
+  { key: 'ai', label: 'AI', x: 18, y: 22, color: 'from-syz-violet-500 to-syz-purple-600', glow: 'rgba(139,92,246,0.55)' },
+  { key: 'people', label: 'People', x: 50, y: 80, color: 'from-syz-blue to-syz-sky', glow: 'rgba(59,130,246,0.5)' },
+  { key: 'business', label: 'Your business', x: 82, y: 28, color: 'from-syz-sky to-syz-cyan', glow: 'rgba(14,165,233,0.5)' },
+]
+
+const STEPS = [
   {
-    key: 'ai',
-    label: 'AI',
-    x: 18,
-    lockAt: 0.06,
-    orbit: { rx: 44, ry: 38, phase: 2.6, speed: 0.22 },
+    kicker: 'syz·y·gy  [siz-uh-jee]',
+    title: 'Three bodies, one line.',
+    body: 'A syzygy is the perfect alignment of three celestial bodies, like a solar eclipse.',
+  },
+  {
+    kicker: '01 · AI',
+    title: 'The right tools.',
+    body: 'We find where AI fits how your business runs, and what to buy versus build.',
     service: { id: 'audit', name: 'AI Audit' },
-    size: 'size-14 sm:size-[4.5rem]',
-    cls: 'bg-gradient-to-br from-syz-violet-500 to-syz-purple-600',
-    glow: 'rgba(139,92,246,0.6)',
-    word: 'data-[on=true]:text-syz-violet-500',
   },
   {
-    key: 'people',
-    label: 'People',
-    x: 50,
-    lockAt: 0.28,
-    orbit: { rx: 30, ry: 30, phase: 5.2, speed: -0.3 },
+    kicker: '02 · People',
+    title: 'A confident team.',
+    body: 'Hands-on training on your own documents and questions, so people use it on real work.',
     service: { id: 'training', name: 'AI Training' },
-    size: 'size-11 sm:size-14',
-    cls: 'bg-gradient-to-br from-syz-sky-400 to-syz-sky-600',
-    glow: 'rgba(14,165,233,0.55)',
-    word: 'data-[on=true]:text-syz-sky',
   },
   {
-    key: 'business',
-    label: 'Your business',
-    x: 82,
-    lockAt: 0.5,
-    orbit: { rx: 16, ry: 24, phase: 0.9, speed: 0.4 },
+    kicker: '03 · Your business',
+    title: 'Tools that pay off.',
+    body: 'We build what earns its keep and plug it into the way work already moves.',
     service: { id: 'custom-tools', name: 'Custom Tools & Builds' },
-    size: 'size-12 sm:size-16',
-    cls: 'bg-gradient-to-br from-white to-slate-100 ring-1 ring-slate-300',
-    glow: 'rgba(100,116,139,0.4)',
-    word: 'data-[on=true]:text-syz-ink',
+  },
+  {
+    kicker: 'Aligned',
+    title: 'AI works when everything lines up.',
+    body: POSITIONING,
   },
 ]
-// Each body takes about a third of the scroll to slide home, and the three
-// overlap, so something is always gently moving: no bursts, no dead stretches.
-const LOCK_SPAN = 0.32
-const COMPLETE_AT = 0.82
-// How quickly the scene catches up with the scroll position (per second).
-// Wheel steps and trackpad flicks glide instead of jumping.
-const FOLLOW = 6
-
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
-const ease = (p) => -(Math.cos(Math.PI * p) - 1) / 2
+const LAST = STEPS.length - 1
+// How far the coloured line reaches at each step: up to the body that just
+// joined, then the full width once all three are on it.
+const FILL_TO = [0, BODIES[0].x - 6, BODIES[1].x - 6, 88]
 
 export default function Definition() {
   const sectionRef = useRef(null)
-  const bodyRefs = useRef([])
-  const captionRefs = useRef([])
-  const wordRefs = useRef([])
-  const axisRef = useRef(null)
-  const termRef = useRef(null)
-  const hintRef = useRef(null)
-  const [hover, setHover] = useState(null)
-  const [pinned, setPinned] = useState(true)
+  const [step, setStep] = useState(LAST)
 
   useEffect(() => {
     const section = sectionRef.current
-    let calm = false
-    try {
-      calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    } catch {
-      /* ignore */
-    }
-    if (calm) {
-      setPinned(false)
-      return undefined
-    }
-
     let raf = 0
-    let visible = false
-    let last = 0
-    let p = -1
-    const t0 = performance.now()
-
-    const frame = (now) => {
+    const update = () => {
+      raf = 0
       const r = section.getBoundingClientRect()
       const travel = Math.max(1, r.height - window.innerHeight)
-      const target = clamp(-r.top / travel)
-      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0
-      last = now
-      // Glide toward the scroll position rather than snapping to it.
-      p = p < 0 ? target : p + (target - p) * (1 - Math.exp(-FOLLOW * dt))
-      const t = (now - t0) / 1000
-
-      BODIES.forEach((b, i) => {
-        const q = ease(clamp((p - b.lockAt) / LOCK_SPAN))
-        const a = b.orbit.phase + t * b.orbit.speed
-        const sx = 50 + b.orbit.rx * Math.cos(a)
-        const sy = 50 + b.orbit.ry * Math.sin(a)
-        const el = bodyRefs.current[i]
-        el.style.left = `${sx + (b.x - sx) * q}%`
-        el.style.top = `${sy + (50 - sy) * q}%`
-        const locked = q > 0.97
-        const show = clamp((q - 0.75) / 0.25)
-        captionRefs.current[i].style.opacity = String(show)
-        captionRefs.current[i].style.translate = `-50% ${(1 - show) * 8}px`
-        captionRefs.current[i].style.pointerEvents = locked ? 'auto' : 'none'
-        wordRefs.current[i].dataset.on = String(locked)
-        el.dataset.on = String(locked)
-      })
-
-      const done = clamp((p - COMPLETE_AT) / 0.1)
-      axisRef.current.style.opacity = String(done)
-      axisRef.current.style.transform = `scaleX(${0.2 + 0.8 * done})`
-      termRef.current.dataset.on = String(done > 0.9)
-      hintRef.current.style.opacity = String(1 - clamp(p / 0.12))
-
-      raf = visible ? requestAnimationFrame(frame) : 0
+      const p = Math.min(0.999, Math.max(0, -r.top / travel))
+      setStep(Math.floor(p * STEPS.length))
     }
-
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
-      if (visible && !raf) {
-        last = 0
-        raf = requestAnimationFrame(frame)
-      }
-    })
-    io.observe(section)
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
     return () => {
       cancelAnimationFrame(raf)
-      io.disconnect()
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
     }
   }, [])
 
-  const hoverProps = (key) => ({
-    onMouseEnter: () => setHover(key),
-    onMouseLeave: () => setHover(null),
-  })
+  const goTo = (i) => {
+    const section = sectionRef.current
+    const travel = section.offsetHeight - window.innerHeight
+    const top = section.getBoundingClientRect().top + window.scrollY
+    window.scrollTo({ top: top + travel * ((i + 0.5) / STEPS.length) })
+  }
+
+  const aligned = step === LAST
 
   return (
-    <section
-      id="definition"
-      ref={sectionRef}
-      className={`relative overflow-x-clip ${pinned ? 'h-[300vh]' : ''}`}
-    >
-      {/* Background effects */}
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute top-0 left-1/4 h-96 w-96 rounded-full blur-3xl bg-syz-violet/15"></div>
-        <div className="absolute bottom-0 right-1/4 h-96 w-96 rounded-full blur-3xl bg-syz-sky/10"></div>
-      </div>
-
-      <div className={`${pinned ? 'sticky top-0 min-h-screen' : 'py-32'} flex flex-col justify-center px-6 pt-28 pb-10`}>
-        <div className="mx-auto w-full max-w-5xl text-center">
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-5">
-            What is <span className="bg-gradient-to-r from-syz-violet-500 via-syz-sky to-syz-violet-500 bg-clip-text text-transparent animate-gradient-pan">Syzygy</span>?
+    <section id="definition" ref={sectionRef} className="relative" style={{ height: `${STEPS.length * 90 + 10}vh` }}>
+      <div className="sticky top-0 flex min-h-screen flex-col justify-center overflow-hidden px-6 pt-24 pb-10">
+        <div className="mx-auto w-full max-w-4xl text-center">
+          <h2 className="text-4xl font-extrabold tracking-tight text-syz-ink md:text-5xl">
+            What is <span className="brand-text">Syzygy</span>?
           </h2>
-          <p className="text-base md:text-xl text-slate-900 font-medium max-w-3xl mx-auto leading-relaxed">
-            {POSITIONING}
-          </p>
 
-          {/* The alignment */}
-          <div className="relative mx-auto mt-8 h-[200px] w-full max-w-3xl sm:h-[240px]">
-            <svg className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              {BODIES.map((b, i) => (
-                <ellipse
-                  key={b.key}
-                  cx="50"
-                  cy="50"
-                  rx={b.orbit.rx}
-                  ry={b.orbit.ry}
-                  fill="none"
-                  stroke={i === 1 ? 'rgba(14,165,233,0.3)' : 'rgba(139,92,246,0.25)'}
-                  strokeDasharray={i === 0 ? '' : '3 5'}
-                  vectorEffect="non-scaling-stroke"
-                />
-              ))}
-            </svg>
+          {/* The diagram: one line, three bodies. Before its step a body
+              waits off the line as a faint outline; on its step it fills
+              with colour and moves onto the line. */}
+          <div className="relative mx-auto mt-10 h-44 w-full max-w-2xl sm:h-56" aria-hidden="true">
+            <div className="absolute inset-x-[6%] top-1/2 h-px -translate-y-1/2 bg-slate-300/70" />
             <div
-              ref={axisRef}
-              className="absolute left-[8%] right-[8%] top-1/2 h-px origin-center bg-gradient-to-r from-transparent via-syz-violet-500 to-transparent"
-              aria-hidden="true"
+              className="brand-fill absolute left-[6%] top-1/2 h-[3px] -translate-y-1/2 rounded-full transition-[width,opacity] duration-700 ease-out"
+              style={{ width: `${FILL_TO[Math.min(step, 3)]}%`, opacity: step ? 1 : 0 }}
             />
-
-            {BODIES.map((b, i) => (
-              <div
-                key={b.key}
-                ref={(el) => {
-                  bodyRefs.current[i] = el
-                }}
-                {...hoverProps(b.key)}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-[transform,box-shadow] duration-300 ${b.size} ${b.cls} ${
-                  hover === b.key ? 'scale-125' : ''
-                }`}
-                style={{ left: `${b.x}%`, top: '50%', boxShadow: `0 0 ${hover === b.key ? 44 : 26}px ${b.glow}` }}
-                aria-hidden="true"
-              />
-            ))}
-
-            {BODIES.map((b, i) => (
-              <div
-                key={b.key}
-                ref={(el) => {
-                  captionRefs.current[i] = el
-                }}
-                {...hoverProps(b.key)}
-                className="absolute top-[calc(50%+2.75rem)] w-[6.5rem] sm:top-[calc(50%+3.25rem)] sm:w-56"
-                style={{ left: `${b.x}%`, translate: '-50% 0' }}
-              >
-                {/* A small frosted card so the label and link stand clear of
-                    the orbit lines behind them */}
+            {BODIES.map((b, i) => {
+              const on = step > i
+              const current = step === i + 1
+              return (
                 <div
-                  className={`rounded-2xl border bg-white/85 px-2.5 py-2 shadow-sm backdrop-blur-sm transition-[border-color,box-shadow] duration-300 sm:px-4 sm:py-3 ${
-                    hover === b.key ? 'border-syz-violet/60 shadow-md shadow-syz-violet/20' : 'border-slate-200'
-                  }`}
+                  key={b.key}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 transition-[top] duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)]"
+                  style={{ left: `${b.x}%`, top: on ? '50%' : `${b.y}%` }}
                 >
-                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-syz-muted-2 sm:text-[11px]">{b.label}</div>
-                  <Link
-                    to={serviceUrl(b.service.id)}
-                    className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold leading-snug text-syz-purple-600 hover:text-syz-violet-500 sm:whitespace-nowrap sm:text-sm"
+                  <div
+                    className={`relative size-12 rounded-full transition-all duration-700 sm:size-16 ${
+                      on ? `bg-gradient-to-br ${b.color}` : 'border-2 border-dashed border-slate-300 bg-white/40'
+                    } ${current ? 'scale-125' : ''}`}
+                    style={{ boxShadow: on ? `0 0 ${aligned ? 48 : 28}px ${b.glow}` : 'none' }}
                   >
-                    {b.service.name}
-                    <span aria-hidden="true">→</span>
-                  </Link>
+                    {current && <span className={`absolute inset-0 animate-ping rounded-full bg-gradient-to-br opacity-30 ${b.color}`} />}
+                  </div>
+                  <div
+                    className={`absolute left-1/2 top-full mt-3 -translate-x-1/2 whitespace-nowrap text-sm font-semibold transition-colors duration-500 ${
+                      on ? 'text-syz-ink' : 'text-slate-400'
+                    }`}
+                  >
+                    {b.label}
+                  </div>
                 </div>
-              </div>
-            ))}
-
-            <div
-              ref={hintRef}
-              className="pointer-events-none absolute inset-x-0 -bottom-2 font-mono text-[11px] uppercase tracking-[0.2em] text-syz-muted-2"
-              style={{ opacity: pinned ? 1 : 0 }}
-              aria-hidden="true"
-            >
-              Scroll to align
-            </div>
+              )
+            })}
           </div>
 
-          <p className="mt-20 sm:mt-24 text-base md:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
-            The name is a promise. A{' '}
-            <em
-              ref={termRef}
-              data-on="true"
-              className="not-italic font-semibold text-syz-purple-600 transition-[text-shadow] duration-500 data-[on=true]:[text-shadow:0_0_18px_rgba(147,51,234,0.45)]"
-            >
-              syz·y·gy
-            </em>{' '}
-            [siz-uh-jee] is the perfect alignment of three celestial bodies. Just like a solar eclipse, AI only works when
-            everything is aligned:{' '}
-            {BODIES.map((b, i) => (
-              <span key={b.key}>
-                <span
-                  ref={(el) => {
-                    wordRefs.current[i] = el
-                  }}
-                  data-on="true"
-                  {...hoverProps(b.key)}
-                  className={`font-semibold text-slate-400 transition-colors duration-500 ${b.word} ${hover === b.key ? 'underline decoration-2 underline-offset-4' : ''}`}
+          {/* One step's words at a time, cross-fading in place */}
+          <div className="mt-14 grid min-h-[12rem] sm:min-h-[10rem]">
+            {STEPS.map((s, i) => {
+              const active = i === step
+              return (
+                <div
+                  key={s.title}
+                  className={`col-start-1 row-start-1 transition-all ${
+                    active
+                      ? 'opacity-100 translate-y-0 duration-500 delay-200'
+                      : `pointer-events-none opacity-0 duration-200 ${i < step ? '-translate-y-4' : 'translate-y-4'}`
+                  }`}
                 >
-                  {b.key === 'business' ? 'your business' : b.key === 'people' ? 'people' : b.label}
-                </span>
-                {i === 0 ? ', ' : i === 1 ? ', and ' : '.'}
-              </span>
+                  <div className="text-sm font-semibold text-syz-purple-600">{s.kicker}</div>
+                  <h3 className={`mt-2 font-bold tracking-tight text-syz-ink ${i === LAST ? 'text-2xl md:text-3xl' : 'text-3xl md:text-4xl'}`}>
+                    {s.title}
+                  </h3>
+                  <p className={`mx-auto mt-4 leading-relaxed text-syz-muted ${i === LAST ? 'max-w-3xl text-base md:text-lg' : 'max-w-xl text-lg'}`}>
+                    {s.body}
+                  </p>
+                  {s.service && (
+                    <Link
+                      to={serviceUrl(s.service.id)}
+                      tabIndex={active ? undefined : -1}
+                      className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-syz-purple-600 transition-colors hover:text-syz-violet-500"
+                    >
+                      {s.service.name}
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+
+          {/* Where you are in the story; each dot jumps to its step */}
+          <div className="mt-8 flex items-center justify-center gap-2">
+            {STEPS.map((s, i) => (
+              <button
+                key={s.title}
+                type="button"
+                onClick={() => goTo(i)}
+                aria-label={`Step ${i + 1} of ${STEPS.length}: ${s.title}`}
+                className="group p-1.5"
+              >
+                <span
+                  className={`block h-1.5 rounded-full transition-all duration-500 ${
+                    i === step ? 'brand-fill w-8' : 'w-1.5 bg-slate-300 group-hover:bg-slate-400'
+                  }`}
+                />
+              </button>
             ))}
-          </p>
+          </div>
         </div>
       </div>
     </section>
