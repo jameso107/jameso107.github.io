@@ -1,57 +1,66 @@
 import { useEffect, useRef } from 'react'
 
-// The opening, drawn on the same violet-mist light as the hero so nothing
-// flips colour: soft particles drift in → the three bodies orbit → they snap
-// into a line (AI, people, your business, the order the headline reads) with
-// a gentle flash → the aligned row glides down into the exact spots beside
-// the headline where the hero's own orbiting bodies start, while the intro's
-// light melts into the page. About 2.3s; a click skips ahead to the
-// alignment.
+// The opening, drawn on the page's own background so nothing flips colour:
+// soft particles drift in → the three bodies orbit → they snap into a line
+// (AI, people, your business, the order the headline reads) with a gentle
+// flash → out of that flash the headline's first word, "Aligning", is born:
+// it grows from the aligned row, glowing in the bodies' colours, as the
+// bodies glide up into the header logo, then it settles into its exact place
+// in the headline while the intro's light melts into the page. About 2.3s;
+// a click skips ahead to the alignment. The rest of the title transition
+// then carries on from that word (HomePage.jsx).
 //
 // Drawn imperatively (a canvas plus three positioned divs) on one rAF loop.
-// While it plays, HomePage hides the header logo and text, the hero copy and
-// the hero's orbit bodies and tracks (the intro rules in index.css), and the
-// callbacks hand over:
-//   onStart     the first frame is on screen, so the pre-hydration cover can go
-//   onReveal    the hero copy should start rising in
-//   onComplete  the bodies sit exactly on the hero's aligned bodies; swap in
-//               the real ones and unmount this. The last frame stays up until
-//               then, so the handoff never shows a gap.
-// If the hero bodies can't be found, the bodies land on the header logo as
-// before.
+// While it plays, HomePage hides the page (the homepage-intro-opening rules
+// in src/styles/landing-intro.css), and the callbacks hand over:
+//   onStart     the first frame is on screen, so the pre-paint cover can go
+//   onComplete  the bodies sit exactly on the header logo's orbs and the
+//               word on the headline's "Aligning"; show the real ones and
+//               unmount this. Called with born = true when the word was
+//               handed over (false if the headline wasn't found). The last
+//               frame stays up until then, so the handoff never shows a gap.
 const T = {
   fadeIn: 0.35,
   alignStart: 0.8,
   alignEnd: 1.3,
   flyStart: 1.4,
   flyEnd: 2.3,
-  reveal: 1.85,
+  // "Aligning": born in the alignment flash, grows in place, then glides
+  // into the headline, landing with the bodies.
+  bornStart: 1.2,
+  bornGrown: 1.85,
+  glideStart: 1.6,
 }
 
-// `hero` is the HeroOrbits body each lands on; `orb` the header Logo orb used
-// as a fallback. alignX orders the row AI → people → your business.
+const WORD_SELECTOR = '.hero-story-aligning'
+
+// `orb` is the header Logo orb each body lands on. alignX orders the row
+// AI → people → your business.
 const SPEED = 3
 const BODIES = [
   {
-    key: 'white', hero: 'business', orb: 'white', size: 76, r: 120, phase: 0, period: 3.0 / SPEED, alignX: 78,
+    key: 'white', orb: 'white', size: 76, r: 120, phase: 0, period: 3.0 / SPEED, alignX: 78,
     trail: '148,163,184',
-    className: 'bg-gradient-to-br from-white to-slate-100 ring-1 ring-slate-300 shadow-[0_0_36px_rgba(100,116,139,0.35)]',
+    // The shared logo-body style (src/styles/logo-system.css), which the dark theme's
+    // from-white override doesn't touch, so it stays white.
+    className: 'orb-white',
   },
   {
-    key: 'sky', hero: 'people', orb: 'sky', size: 60, r: 135, phase: 240, period: 4.0 / SPEED, alignX: 0,
+    key: 'sky', orb: 'sky', size: 60, r: 135, phase: 240, period: 4.0 / SPEED, alignX: 0,
     trail: '14,165,233',
     className: 'bg-gradient-to-br from-sky-400 to-sky-600 shadow-[0_0_36px_rgba(14,165,233,0.6)]',
   },
   {
-    key: 'violet', hero: 'ai', orb: 'violet', size: 96, r: 145, phase: 120, period: 3.5 / SPEED, alignX: -84,
+    key: 'violet', orb: 'violet', size: 96, r: 145, phase: 120, period: 3.5 / SPEED, alignX: -84,
     trail: '139,92,246',
     className: 'bg-gradient-to-br from-violet-500 to-purple-600 shadow-[0_0_44px_rgba(139,92,246,0.65)]',
   },
 ]
 
-// The page's ground and top washes (index.css :root), so the intro's last
-// frame is the page itself.
-const PAGE_BG = '#f0edfe'
+// The page's ground (src/styles/theme.css --page-bg, light or dark theme), so the
+// intro's last frame is the page itself.
+const pageBackground = () =>
+  getComputedStyle(document.documentElement).getPropertyValue('--page-bg').trim() || '#f0edfe'
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const prog = (t, a, b) => clamp((t - a) / (b - a))
@@ -72,20 +81,22 @@ const pinToTop = () => {
   html.style.scrollBehavior = prev
 }
 
-export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
+export default function OpeningAnimation({ onStart, onComplete }) {
   const rootRef = useRef(null)
   const canvasRef = useRef(null)
   const flashRef = useRef(null)
   const bodyRefs = useRef({})
+  const wordRef = useRef(null)
 
   useEffect(() => {
     const root = rootRef.current
     const canvas = canvasRef.current
     const flash = flashRef.current
+    const word = wordRef.current
     const ctx = canvas.getContext('2d')
     if (!ctx) {
       onStart()
-      onComplete()
+      onComplete(false)
       return undefined
     }
 
@@ -117,17 +128,14 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
       count = Math.round((W * H) / 2000)
     }
 
-    // Where each body lands: the hero's aligned body if it is on screen,
-    // otherwise the header logo orb.
+    // Where each body lands: its orb in the header logo. With no logo on
+    // screen the bodies simply stay aligned while the light fades.
     const targets = () => {
       const out = {}
       for (const b of BODIES) {
-        const hero = document.querySelector(`[data-intro-orbit-body="${b.hero}"]`)
-        const orb = document.querySelector(`[data-intro-logo] [data-orb="${b.orb}"]`)
-        const r = hero?.getBoundingClientRect()
-        const use = r && r.width > 0 && r.bottom > 0 && r.top < H ? r : orb?.getBoundingClientRect()
-        if (!use) return null
-        out[b.key] = { x: use.left + use.width / 2, y: use.top + use.height / 2, size: use.width }
+        const r = document.querySelector(`[data-intro-logo] [data-orb="${b.orb}"]`)?.getBoundingClientRect()
+        if (!r || !r.width) return null
+        out[b.key] = { x: r.left + r.width / 2, y: r.top + r.height / 2, size: r.width }
       }
       return out
     }
@@ -154,7 +162,8 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
       ctx.globalAlpha = cover
       // The page's own ground and top washes, plus a soft light at the centre
       // where the bodies dance.
-      ctx.fillStyle = PAGE_BG
+      // Read every frame: the theme can settle just after mount.
+      ctx.fillStyle = pageBackground()
       ctx.fillRect(0, 0, W, H)
       glow(W * 0.1, -H * 0.1, Math.max(W, H) * 0.7, '167,139,250', 0.22)
       glow(W * 0.9, H * 0.1, Math.max(W, H) * 0.55, '14,165,233', 0.12)
@@ -195,6 +204,50 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
       return { x, y, size }
     }
 
+    // The headline's real word: the clone copies its type exactly, so at the
+    // end of the glide the two are pixel for pixel the same.
+    const realWord = document.querySelector(WORD_SELECTOR)
+    let wordStyle = null
+    if (realWord) {
+      const cs = getComputedStyle(realWord)
+      word.style.fontFamily = cs.fontFamily
+      word.style.fontSize = cs.fontSize
+      word.style.fontWeight = cs.fontWeight
+      word.style.lineHeight = cs.lineHeight
+      word.style.fontFeatureSettings = cs.fontFeatureSettings
+      const em = parseFloat(cs.fontSize)
+      const tracking = parseFloat(cs.letterSpacing) || 0
+      wordStyle = { em, tracking }
+    }
+
+    const drawWord = (t) => {
+      if (!wordStyle) return
+      const r = realWord.getBoundingClientRect()
+      if (!r.width) return
+      const grow = easeOut(prog(t, T.bornStart, T.bornGrown))
+      const glide = easeInOut(prog(t, T.glideStart, T.flyEnd))
+      // From the centre of the aligned row to the word's place, on a slight arc.
+      const fx = r.left + r.width / 2
+      const fy = r.top + r.height / 2
+      const u = 1 - glide
+      const cx = lerp(W / 2, fx, 0.5)
+      const cy = lerp(H / 2, fy, 0.5) + H * 0.04
+      const x = u * u * (W / 2) + 2 * u * glide * cx + glide * glide * fx
+      const y = u * u * (H / 2) + 2 * u * glide * cy + glide * glide * fy
+      const scale = lerp(lerp(0.3, 0.9, grow), 1, glide)
+      // Letters start squeezed together like the aligned bodies and open out.
+      const spacing = lerp(-0.32 * wordStyle.em, wordStyle.tracking, grow)
+      const glow = 1 - glide
+      word.style.letterSpacing = `${spacing}px`
+      word.style.color = getComputedStyle(realWord).color
+      word.style.opacity = easeOut(prog(t, T.bornStart, T.bornStart + 0.35))
+      word.style.filter = grow < 1 ? `blur(${(1 - grow) * 8}px)` : 'none'
+      word.style.textShadow = glow > 0.01
+        ? `-10px 0 22px rgba(139,92,246,${0.75 * glow}), 10px 0 22px rgba(56,189,248,${0.6 * glow}), 0 0 34px rgba(167,139,250,${0.45 * glow})`
+        : 'none'
+      word.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${scale})`
+    }
+
     const drawTrails = (t, alpha) => {
       if (alpha <= 0) return
       const steps = 14
@@ -215,7 +268,6 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
     let raf = 0
     let t0 = 0
     let started = false
-    let revealed = false
     let skipped = false
 
     const frame = (now) => {
@@ -241,6 +293,8 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
         el.style.opacity = fadeIn
       }
 
+      drawWord(t)
+
       const pFlash = prog(t, T.alignEnd - 0.1, T.alignEnd + 0.4)
       flash.style.transform = `translate(${W / 2}px, ${H / 2}px) scale(${0.4 + pFlash * 0.9})`
       flash.style.opacity = pFlash > 0 && pFlash < 1 ? Math.sin(Math.PI * pFlash) * 0.7 : 0
@@ -249,12 +303,8 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
         started = true
         onStart()
       }
-      if (!revealed && t > T.reveal) {
-        revealed = true
-        onReveal()
-      }
       if (t >= T.flyEnd) {
-        onComplete()
+        onComplete(Boolean(wordStyle))
         return
       }
       raf = requestAnimationFrame(frame)
@@ -285,7 +335,7 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
       root.removeEventListener('touchmove', block)
       window.removeEventListener('resize', layout)
     }
-  }, [onStart, onReveal, onComplete])
+  }, [onStart, onComplete])
 
   return (
     <div ref={rootRef} className="fixed inset-0 z-[100] cursor-pointer" aria-hidden="true">
@@ -295,6 +345,12 @@ export default function OpeningAnimation({ onStart, onReveal, onComplete }) {
         className="pointer-events-none absolute left-0 top-0 -ml-[300px] -mt-[300px] size-[600px] rounded-full opacity-0"
         style={{ background: 'radial-gradient(circle, rgba(167,139,250,.5), rgba(56,189,248,.2) 35%, transparent 65%)' }}
       />
+      <div
+        ref={wordRef}
+        className="pointer-events-none absolute left-0 top-0 whitespace-nowrap opacity-0 will-change-transform"
+      >
+        Aligning
+      </div>
       {BODIES.map((b) => (
         <div
           key={b.key}

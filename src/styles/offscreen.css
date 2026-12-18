@@ -1,0 +1,12 @@
+/* Looping animations pause while their section is off screen
+   (PauseOffscreen.jsx sets data-offscreen). Only infinite animations are
+   listed, so entrance animations always finish normally. */
+[data-offscreen] :is(.brand-text, .brand-fill, .brand-hue, .animate-float, .animate-gradient-pan,
+  .animate-pulse, .animate-spin, .animate-ping, .animate-bounce),
+[data-offscreen]:is(.brand-text, .brand-fill, .brand-hue),
+[data-offscreen] .brand-aurora > span,
+[data-offscreen] .art-orb > span,
+[data-offscreen] .shine::after,
+[data-offscreen].shine::after {
+  animation-play-state: paused;
+}

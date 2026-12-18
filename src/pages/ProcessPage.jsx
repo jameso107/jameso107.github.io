@@ -240,7 +240,7 @@ export default function ProcessPage() {
                         : 'border-slate-200 hover:border-slate-300 hover:shadow-xl'
                     }`}>
                       {/* Gradient glow */}
-                      <div className={`absolute inset-0 rounded-3xl bg-gradient-to-br ${step.gradient} opacity-0 ${isExpanded ? 'opacity-20' : 'group-hover:opacity-10'} blur-xl transition-opacity duration-500 z-0`}></div>
+                      <div className={`card-hover-glow ${isExpanded ? 'opacity-25' : ''} bg-gradient-to-r ${step.gradient}`} aria-hidden="true" />
                       
                       <div className="relative z-10 p-8">
                         {/* Header */}
