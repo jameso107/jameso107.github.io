@@ -10,6 +10,7 @@ import NotFoundPage from './pages/NotFoundPage'
 import ScrollToTop from './components/ScrollToTop'
 import Analytics from './components/Analytics'
 import LaunchShip from './components/brand/LaunchShip'
+import ScrollRocket from './components/brand/ScrollRocket'
 import PauseOffscreen from './components/PauseOffscreen'
 
 // Router-agnostic tree. The browser wraps it in <BrowserRouter> (below); the
@@ -20,6 +21,7 @@ export function AppRoutes() {
       <Analytics />
       <ScrollToTop />
       <LaunchShip />
+      <ScrollRocket />
       <PauseOffscreen />
       <Routes>
         <Route path="/" element={<HomePage />} />

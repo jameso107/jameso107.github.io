@@ -32,20 +32,29 @@ const STEPS = [
 ]
 const LAST = STEPS.length - 1
 
-// Scroll handling, built so nobody can miss a beat or get stuck between two:
-// - BEAT_VH of scroll per beat, so one flick doesn't race through the story.
-// - The shown beat chases the scrolled-to beat one step at a time, holding
-//   each for at least DWELL_MS: a fast scroll still plays every beat in order.
-// - HYSTERESIS (fraction of a beat) past a boundary before the beat changes,
-//   so resting near a boundary never flickers back and forth.
-// - When scrolling stops mid-story, the page eases to the centre of the
-//   current beat (except while entering the first or leaving the last).
+// Scroll handling, built so every beat gets read:
+// - While the section is pinned, one gesture moves exactly one beat: a wheel
+//   flick, a trackpad swipe, a phone swipe or an arrow key. The momentum
+//   left over from that flick is absorbed, so it can't carry the reader on
+//   into the next beat, and each beat holds for at least HOLD_MS (long
+//   enough for the orbs to finish moving) before another gesture counts.
+// - Scrolling up from the first beat or down from the last leaves as normal.
+// - Anything else that moves the page (scrollbar, Back/Next, dots) falls back
+//   to the scroll position: the shown beat walks there one beat at a time,
+//   DWELL_MS each, so nothing is skipped; HYSTERESIS stops flicker at a
+//   boundary; and when scrolling stops mid-story the page eases to the
+//   centre of the current beat.
 const BEAT_VH = 60
-const DWELL_MS = 650
+const HOLD_MS = 1100
+const QUIET_MS = 160 // a pause this long in wheel events ends a gesture
+const SWIPE_PX = 30
+const DWELL_MS = 1000
 const HYSTERESIS = 0.15
 const SETTLE_MS = 220
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n))
+
+const isTyping = (el) => el?.closest?.('input, textarea, select, [contenteditable="true"]')
 
 export default function Definition() {
   const sectionRef = useRef(null)
@@ -83,13 +92,26 @@ export default function Definition() {
     let raf = 0
     let chaseTimer = 0
     let settleTimer = 0
-    let touching = false
 
     const show = (i) => {
       shown = i
       lastChange = performance.now()
       setStep(i)
     }
+
+    let gestureAt = 0 // when the current beat was entered by a gesture
+    let wasPinned = false
+
+    const isPinned = (r = measure().r) => {
+      const pinned = r.top <= 1 && r.bottom >= window.innerHeight - 1
+      // Arriving in the story starts a hold, so the flick that brought the
+      // reader here can't also skip the first beat they see.
+      if (pinned && !wasPinned) gestureAt = performance.now()
+      wasPinned = pinned
+      return pinned
+    }
+
+    // ---- Scroll-position fallback -------------------------------------
 
     const chase = () => {
       chaseTimer = 0
@@ -107,6 +129,7 @@ export default function Definition() {
     const update = (instant = false) => {
       raf = 0
       const { r, p } = measure()
+      isPinned(r)
       const raw = p * STEPS.length
       let target = targetRef.current
       if (instant) target = Math.floor(raw)
@@ -125,10 +148,104 @@ export default function Definition() {
       if (!chaseTimer) chase()
     }
 
+    // ---- One gesture, one beat ----------------------------------------
+
+    let lastWheel = 0
+    let lastWheelAbs = 0
+    let releasedUntilQuiet = false // let a flick leaving the story run out
+    let touchY = null
+    let touchStepped = false
+    let touchReleased = false
+
+    const held = () => performance.now() - gestureAt < HOLD_MS
+
+    // Moving out of the story: up from the first beat, down from the last.
+    const leaving = (dir) => (dir < 0 && shown === 0) || (dir > 0 && shown === LAST)
+
+    const stepBy = (dir) => {
+      const next = clamp(shown + dir, 0, LAST)
+      gestureAt = performance.now()
+      if (next === shown) return
+      window.clearTimeout(chaseTimer)
+      chaseTimer = 0
+      targetRef.current = next
+      aimRef.current = null
+      show(next)
+      window.scrollTo({ top: beatTop(next), behavior: 'instant' })
+    }
+
+    const onWheel = (e) => {
+      if (reducedRef.current || e.ctrlKey || !e.deltaY) return // ctrl+wheel is pinch zoom
+      const now = performance.now()
+      const abs = Math.abs(e.deltaY)
+      // A new gesture: after a pause, or a push harder than the decaying
+      // momentum of the last one.
+      const fresh = now - lastWheel > QUIET_MS || abs > lastWheelAbs * 1.4 + 4
+      lastWheel = now
+      lastWheelAbs = abs
+      if (fresh) releasedUntilQuiet = false
+      if (releasedUntilQuiet || !isPinned()) return
+
+      const dir = Math.sign(e.deltaY)
+      if (!held() && fresh && leaving(dir)) {
+        releasedUntilQuiet = true
+        return
+      }
+      e.preventDefault()
+      if (!held() && fresh) stepBy(dir)
+    }
+
+    const onTouchStart = (e) => {
+      window.clearTimeout(settleTimer)
+      touchY = e.touches[0]?.clientY ?? null
+      touchStepped = false
+      touchReleased = false
+    }
+
+    const onTouchMove = (e) => {
+      if (reducedRef.current || touchY === null || touchReleased || e.touches.length > 1) return
+      if (!isPinned()) return
+      // Claim the swipe from its very first move: once the browser starts
+      // scrolling natively it stops letting the page cancel the swipe.
+      const dy = touchY - e.touches[0].clientY
+      const dir = Math.sign(dy)
+      if (dir && !touchStepped && !held() && leaving(dir)) {
+        touchReleased = true
+        return
+      }
+      if (e.cancelable) e.preventDefault()
+      if (!touchStepped && !held() && Math.abs(dy) > SWIPE_PX) {
+        touchStepped = true
+        stepBy(dir)
+      }
+    }
+
+    const onTouchEnd = () => {
+      touchY = null
+      onScroll()
+    }
+
+    const KEYS = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': 1 }
+    const onKeyDown = (e) => {
+      let dir = KEYS[e.key]
+      if (!dir || reducedRef.current || e.altKey || e.ctrlKey || e.metaKey || isTyping(e.target)) return
+      if (e.key === ' ') {
+        if (e.target?.closest?.('button, a, summary')) return // space presses buttons
+        if (e.shiftKey) dir = -1
+      }
+      if (!isPinned() || leaving(dir)) return
+      e.preventDefault()
+      if (!held()) stepBy(dir)
+    }
+
+    // ---- When scrolling stops -----------------------------------------
+
     const settle = () => {
       settleTimer = 0
       aimRef.current = null
-      if (touching || reducedRef.current) return
+      if (touchY !== null || reducedRef.current) return
+      // Someone dragging the scroll rocket (ScrollRocket.jsx) is steering.
+      if (document.documentElement.classList.contains('rocket-dragging')) return
       const { p } = measure()
       const half = 0.5 / STEPS.length
       if (p <= half || p >= 1 - half - 0.001) return // entering or leaving: leave them be
@@ -142,30 +259,31 @@ export default function Definition() {
       settleTimer = window.setTimeout(settle, SETTLE_MS)
     }
     const onResize = () => update(true)
-    const onTouchStart = () => {
-      touching = true
-      window.clearTimeout(settleTimer)
-    }
-    const onTouchEnd = () => {
-      touching = false
-      onScroll()
-    }
 
     update(true)
-    window.addEventListener('scroll', onScroll, { passive: true })
+    gestureAt = 0 // landing mid-story on load isn't an arrival to hold
+    const passive = { passive: true }
+    const active = { passive: false }
+    window.addEventListener('scroll', onScroll, passive)
     window.addEventListener('resize', onResize)
-    window.addEventListener('touchstart', onTouchStart, { passive: true })
-    window.addEventListener('touchend', onTouchEnd, { passive: true })
-    window.addEventListener('touchcancel', onTouchEnd, { passive: true })
+    window.addEventListener('wheel', onWheel, active)
+    window.addEventListener('touchstart', onTouchStart, passive)
+    window.addEventListener('touchmove', onTouchMove, active)
+    window.addEventListener('touchend', onTouchEnd, passive)
+    window.addEventListener('touchcancel', onTouchEnd, passive)
+    window.addEventListener('keydown', onKeyDown)
     return () => {
       cancelAnimationFrame(raf)
       window.clearTimeout(chaseTimer)
       window.clearTimeout(settleTimer)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
+      window.removeEventListener('wheel', onWheel)
       window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchmove', onTouchMove)
       window.removeEventListener('touchend', onTouchEnd)
       window.removeEventListener('touchcancel', onTouchEnd)
+      window.removeEventListener('keydown', onKeyDown)
       motionQuery.removeEventListener?.('change', syncMotionPreference)
     }
   }, [])

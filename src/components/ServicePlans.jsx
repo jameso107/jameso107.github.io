@@ -120,36 +120,35 @@ export default function ServicePlans() {
         >
           <span id={bundle.id} className="absolute -top-32" aria-hidden="true"></span>
 
-          <div className={`absolute -top-4 left-8 px-4 py-1 rounded-full bg-gradient-to-r ${bundle.gradient} text-xs font-semibold text-white shadow-lg`}>
-            Most popular
-          </div>
-
           <div className={`card-hover-glow bg-gradient-to-r ${bundle.gradient}`} aria-hidden="true" />
 
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-12">
-            <div className="flex-1">
-              <h2 className={`text-xl md:text-2xl font-bold mb-3 bg-gradient-to-r ${bundle.gradient} bg-clip-text text-transparent`}>
+          {/* Badges sit inside the card: the card clips anything over its edge. */}
+          <div className="relative z-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-10">
+            <div className="min-w-0 flex-1">
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <span className={`rounded-full bg-gradient-to-r ${bundle.gradient} px-3 py-1 text-xs font-semibold text-white shadow-sm`}>
+                  Most popular
+                </span>
+                <span className="rounded-full border border-emerald-500/40 px-3 py-1 text-xs font-semibold text-emerald-500">
+                  {bundle.savings}
+                </span>
+              </div>
+              <h2 className={`text-xl md:text-2xl font-bold mb-2 bg-gradient-to-r ${bundle.gradient} bg-clip-text text-transparent`}>
                 {bundle.title}
               </h2>
               <p className="text-sm md:text-base text-slate-600 leading-relaxed max-w-2xl">{bundle.description}</p>
             </div>
-            <div className="flex flex-col sm:flex-row sm:items-center lg:flex-col lg:items-end gap-4 shrink-0">
-              <div className="lg:text-right">
-                <div className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">{bundle.headline}</div>
-                <div className="mt-1 text-sm font-semibold text-emerald-600">{bundle.savings}</div>
-              </div>
-              <StarBorder
-                as="a"
-                href={QUOTE_HREF}
-                color="#38bdf8"
-                speed="5s"
-                thickness={2}
-                className="hover:scale-105 transition-transform duration-300"
-                innerClassName={`bg-gradient-to-r ${bundle.gradient} text-white text-sm font-semibold py-2.5 px-5`}
-              >
-                Contact for quote
-              </StarBorder>
-            </div>
+            <StarBorder
+              as="a"
+              href={QUOTE_HREF}
+              color="#38bdf8"
+              speed="5s"
+              thickness={2}
+              className="shrink-0 self-start md:self-auto hover:scale-105 transition-transform duration-300"
+              innerClassName={`bg-gradient-to-r ${bundle.gradient} text-white text-sm font-semibold py-2.5 px-5`}
+            >
+              Contact for quote
+            </StarBorder>
           </div>
         </SpotlightCard>
         </div>

@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Logo from './Logo'
-import { CONTACT_EMAIL, LEGAL_NAME, PHONE_DISPLAY, PHONE_TEL_HREF } from '../data/routeMeta'
+import {
+  AI_ASSISTANT_PHONE_DISPLAY,
+  AI_ASSISTANT_PHONE_TEL_HREF,
+  CONTACT_EMAIL,
+  LEGAL_NAME,
+} from '../data/routeMeta'
 
 const footerLinks = [
   { to: '/services/', label: 'Services' },
@@ -53,10 +58,10 @@ export default function Footer() {
               Contact
             </a>
             <a
-              href={PHONE_TEL_HREF}
+              href={AI_ASSISTANT_PHONE_TEL_HREF}
               className="text-slate-500 hover:text-violet-700 transition-colors duration-200 whitespace-nowrap"
             >
-              {PHONE_DISPLAY}
+              {AI_ASSISTANT_PHONE_DISPLAY}
             </a>
           </nav>
         </div>

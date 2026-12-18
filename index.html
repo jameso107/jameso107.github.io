@@ -50,6 +50,7 @@
     (function () {
       try {
         if (location.pathname !== '/') return;
+        if (location.hash === '#contact') return; // "Start a project": straight to the form
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         var html = document.documentElement;
         html.classList.add('intro-pending');

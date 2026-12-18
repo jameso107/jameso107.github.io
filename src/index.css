@@ -15,5 +15,46 @@
 @import './styles/scroll-rise.css';
 @import './styles/logo-system.css';
 @import './styles/launch-ship.css';
+@import './styles/scroll-rocket.css';
 @import './styles/certification-badge.css';
 @import './styles/offscreen.css';
+
+/* "What we do" carousel: the cards drift right on a seamless loop.
+   Hover or keyboard focus pauses the track. */
+.services-marquee {
+  overflow-x: clip;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+.services-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: services-drift var(--marquee-duration, 120s) linear infinite;
+}
+
+.services-marquee:hover .services-marquee-track,
+.services-marquee:focus-within .services-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes services-drift {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .services-marquee {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .services-marquee-track {
+    animation: none;
+  }
+
+  .services-marquee [data-marquee-copy] {
+    display: none;
+  }
+}

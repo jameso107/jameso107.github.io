@@ -6,7 +6,6 @@ import Hero from '../components/Hero'
 import Definition from '../components/Definition'
 import Services from '../components/Services'
 import Results from '../components/Results'
-import GetCurious from '../components/GetCurious'
 import LogoDivider from '../components/brand/LogoDivider'
 import FAQ from '../components/FAQ'
 import Contact from '../components/Contact'
@@ -40,8 +39,6 @@ export default function HomePage() {
           <Services />
           <LogoDivider />
           <Results />
-          <LogoDivider />
-          <GetCurious />
           <LogoDivider className="mt-16" />
           <FAQ items={homeFaq} />
           <Contact />

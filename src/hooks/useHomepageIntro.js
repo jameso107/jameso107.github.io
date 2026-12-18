@@ -10,7 +10,12 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 //              headline's words fly in. Every screen size.
 //   'align'    the headline has settled; the syzygy axis draws out beneath
 //              it and the rest of the page unfolds from that line.
-// null: no intro (server render, reduced motion).
+// null: no intro (server render, reduced motion, or arriving for the contact
+// form from a "Start a project" link: /#contact goes straight to the form).
+
+// Arriving for the form: the intro would hide every section below the hero
+// while the page should be gliding down to it.
+const arrivingForContact = () => window.location.hash === '#contact'
 
 const OPENING_KEY = 'openingAnimationShown'
 const TITLE_MS = 4050 // the headline's period lands at ~4.1s; the axis starts as it settles
@@ -65,7 +70,7 @@ export default function useHomepageIntro() {
   }, [startTitle])
 
   useLayoutEffect(() => {
-    if (media('(prefers-reduced-motion: reduce)')) {
+    if (media('(prefers-reduced-motion: reduce)') || arrivingForContact()) {
       releaseCover()
       return undefined
     }

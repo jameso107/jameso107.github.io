@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { START_PROJECT_HREF } from '../../data/routeMeta'
+import RocketArt from './RocketArt'
 
 // "Start a project" takes off. Clicking any Start a project link launches a
 // small SYZYGY ship built from the logo (violet hull, white cockpit, sky
@@ -54,33 +55,7 @@ function Ship({ shipRef }) {
         className="brand-fill absolute right-[56px] top-1/2 h-3 w-10 origin-right -translate-y-1/2 rounded-full opacity-90 blur-[3px]"
         style={{ animationDuration: '0.6s' }}
       />
-      <svg viewBox="0 0 72 40" className="relative size-full overflow-visible" aria-hidden="true">
-        <defs>
-          <linearGradient id="ship-hull" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#a78bfa" />
-            <stop offset="0.55" stopColor="#8b5cf6" />
-            <stop offset="1" stopColor="#6d28d9" />
-          </linearGradient>
-          <radialGradient id="ship-engine" cx="0.35" cy="0.35" r="0.7">
-            <stop offset="0" stopColor="#7dd3fc" />
-            <stop offset="1" stopColor="#0284c7" />
-          </radialGradient>
-          <radialGradient id="ship-cockpit" cx="0.35" cy="0.3" r="0.75">
-            <stop offset="0" stopColor="#ffffff" />
-            <stop offset="1" stopColor="#e2e8f0" />
-          </radialGradient>
-        </defs>
-        {/* Fins */}
-        <path d="M22 13 L12 2 L30 11 Z" fill="#6d28d9" />
-        <path d="M22 27 L12 38 L30 29 Z" fill="#6d28d9" />
-        {/* Hull */}
-        <path d="M14 20 C14 11 30 8 46 9 C58 10 68 15 70 20 C68 25 58 30 46 31 C30 32 14 29 14 20 Z" fill="url(#ship-hull)" />
-        {/* Engine: the sky body */}
-        <circle cx="15" cy="20" r="7" fill="url(#ship-engine)" style={{ filter: 'drop-shadow(0 0 5px rgba(14,165,233,0.9))' }} />
-        {/* Cockpit: the white body */}
-        <circle cx="48" cy="20" r="6.5" fill="url(#ship-cockpit)" stroke="rgba(148,163,184,0.8)" strokeWidth="1" />
-        <circle cx="46" cy="18" r="2" fill="#fff" />
-      </svg>
+      <RocketArt />
     </div>
   )
 }
@@ -100,6 +75,7 @@ export default function LaunchShip() {
   const fly = (legs, done) => {
     flightRef.current?.cancel()
     setActive(true)
+    document.documentElement.classList.add('ship-flying')
     let raf = 0
     let cancelled = false
     const sparks = []
@@ -198,6 +174,7 @@ export default function LaunchShip() {
               if (alive) raf = requestAnimationFrame(fade)
               else {
                 setActive(false)
+                document.documentElement.classList.remove('ship-flying')
                 done?.()
               }
             }
@@ -219,6 +196,7 @@ export default function LaunchShip() {
         cancelled = true
         cancelAnimationFrame(raf)
         setActive(false)
+        document.documentElement.classList.remove('ship-flying')
       },
     }
   }

@@ -1,4 +1,11 @@
-import { CONTACT_EMAIL, PHONE_DISPLAY, PHONE_TAGLINE, PHONE_TEL_HREF } from '../data/routeMeta'
+import {
+  AI_ASSISTANT_PHONE_DISPLAY,
+  AI_ASSISTANT_PHONE_TEL_HREF,
+  CONTACT_EMAIL,
+  PHONE_DISPLAY,
+  PHONE_TAGLINE,
+  PHONE_TEL_HREF,
+} from '../data/routeMeta'
 import ProjectForm from './ProjectForm'
 import useInView from '../hooks/useInView'
 
@@ -33,8 +40,8 @@ export default function Contact({
         </div>
 
         <p className="rise mt-8 text-center text-slate-600" style={{ '--i': 2 }}>
-          <a href={PHONE_TEL_HREF} className="font-semibold text-slate-900 underline-offset-4 hover:underline">
-            {PHONE_DISPLAY}
+          <a href={AI_ASSISTANT_PHONE_TEL_HREF} className="font-semibold text-slate-900 underline-offset-4 hover:underline">
+            {AI_ASSISTANT_PHONE_DISPLAY}
           </a>
           {' '}&middot; {PHONE_TAGLINE}
         </p>

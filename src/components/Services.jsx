@@ -1,67 +1,84 @@
 import { Link } from 'react-router-dom'
-import { serviceUrl } from '../data/services'
-import useInView from '../hooks/useInView'
-import LogoMark from './brand/LogoMark'
+import SpotlightCard from './SpotlightCard'
+import { services, serviceUrl } from '../data/services'
 
-// "How we work", drawn with the logo: four steps on one line, and each
-// step's icon is the mark assembling. One body, then two, then all three
-// apart, then the finished SYZYGY mark, which pulls together as the section
-// scrolls in. Start small, build until everything is aligned.
-const STEPS = [
-  { id: 'training', verb: 'Learn', title: 'AI Training', lit: 1, spread: true },
-  { id: 'audit', verb: 'Find', title: 'AI Audit', lit: 2, spread: true },
-  { id: 'custom-tools', verb: 'Build', title: 'Custom Tools', lit: 3, spread: true },
-  { id: 'partnership', verb: 'Grow', title: 'Ongoing Partnership', lit: 3, spread: false },
-]
+const stacks = ['OpenAI', 'Gemini', 'Claude', 'Vercel', 'n8n']
+
+const LAP_REPEATS = 2
+const lap = Array.from({ length: LAP_REPEATS }, () => services).flat()
+const track = [...lap, ...lap]
+
+function ServiceCard({ service, copy }) {
+  return (
+    <SpotlightCard
+      spotlightColor="rgba(167, 139, 250, 0.18)"
+      className="group mr-6 w-[300px] sm:w-[360px] shrink-0 rounded-3xl bg-gradient-to-br from-white to-white/60 backdrop-blur-sm p-6 border border-slate-200 hover:border-slate-300 transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl flex flex-col text-left"
+    >
+      <div className={`absolute inset-0 rounded-3xl bg-gradient-to-br ${service.gradient} opacity-0 group-hover:opacity-10 blur-xl transition-opacity duration-500`} />
+      <div className="relative z-10 flex flex-col flex-1">
+        <div className="text-xs text-syz-muted-2 font-mono uppercase tracking-[0.08em] mb-3">{service.type}</div>
+        <h3 className={`text-xl font-bold bg-gradient-to-r ${service.gradient} bg-clip-text text-transparent mb-3`}>
+          {service.title}
+        </h3>
+        <p className="text-sm text-syz-muted leading-relaxed flex-1">{service.description}</p>
+        {service.length && <div className="mt-4 text-xs text-syz-muted-2">{service.length}</div>}
+        <Link
+          to={serviceUrl(service.id)}
+          tabIndex={copy ? -1 : undefined}
+          className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-syz-purple-600 hover:text-syz-violet-500 transition-colors duration-300"
+        >
+          Service details
+          <span aria-hidden="true">→</span>
+        </Link>
+      </div>
+    </SpotlightCard>
+  )
+}
 
 export default function Services() {
-  const ref = useInView()
-
   return (
-    <section id="services" ref={ref} className="relative overflow-x-clip py-28 md:py-32">
-      <div className="mx-auto max-w-6xl px-6">
-        <h2 className="rise text-center text-4xl font-extrabold tracking-tight text-syz-ink md:text-5xl">
-          Start small. <span className="brand-text">Build what pays off.</span>
-        </h2>
+    <section id="services" className="py-32 relative overflow-x-clip">
+      <div className="absolute inset-0 -z-10">
+        <div className="absolute top-1/2 left-0 h-96 w-96 rounded-full blur-3xl bg-syz-violet/15" />
+        <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full blur-3xl bg-syz-sky/10" />
+      </div>
 
-        <div className="relative mt-16 md:mt-20">
-          {/* The line the steps sit on */}
-          <div
-            className="steps-line brand-fill absolute left-[3.45rem] top-8 bottom-8 w-[2px] rounded-full opacity-60 md:left-[12.5%] md:right-[12.5%] md:bottom-auto md:h-[2px] md:w-auto"
-            aria-hidden="true"
-          />
-          <ol className="relative grid gap-10 md:grid-cols-4 md:gap-6">
-            {STEPS.map((s, i) => (
-              <li key={s.id} className="rise relative flex items-center gap-5 md:flex-col md:gap-0 md:text-center" style={{ '--i': i + 2 }}>
-                <Link
-                  to={serviceUrl(s.id)}
-                  className="group relative z-10 flex h-16 w-28 shrink-0 items-center justify-center rounded-full border border-white/80 bg-white/80 shadow-lg shadow-syz-violet/10 backdrop-blur-sm transition-transform duration-300 hover:scale-110"
-                  aria-label={s.title}
-                >
-                  <LogoMark size={20} lit={s.lit} spread={s.spread} glow={!s.spread} />
-                </Link>
-                <div className="md:mt-6">
-                  <div className="text-2xl font-extrabold tracking-tight text-syz-ink md:text-3xl">{s.verb}</div>
-                  <Link
-                    to={serviceUrl(s.id)}
-                    className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-syz-purple-600 transition-colors hover:text-syz-violet-500"
-                  >
-                    {s.title} <span aria-hidden="true">→</span>
-                  </Link>
-                </div>
+      <div className="mx-auto max-w-3xl px-6 text-center animate-reveal">
+        <h2 className="text-4xl md:text-5xl font-extrabold text-syz-ink mb-6">What we do</h2>
+        <p className="text-lg text-syz-muted leading-relaxed mb-8">
+          Most teams start with hands-on training, an audit of how the business runs, or both. From there we build the tools that pay off and stay on as a partner if you want us.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <span className="text-sm text-syz-muted-2 mr-1">Typical stacks:</span>
+          {stacks.map((stack) => (
+            <span key={stack} className="px-3 py-1.5 rounded-lg bg-white/70 border border-slate-200 text-xs text-syz-muted">
+              {stack}
+            </span>
+          ))}
+          <span className="px-3 py-1.5 rounded-lg bg-white/70 border border-slate-200 text-xs text-syz-muted">and more</span>
+        </div>
+      </div>
+
+      <div className="services-marquee mt-14 py-6 animate-reveal" style={{ animationDelay: '0.15s' }}>
+        <ul className="services-marquee-track items-stretch" aria-label="Our services">
+          {track.map((service, idx) => {
+            const copy = idx >= services.length
+            return (
+              <li key={`${service.id}-${idx}`} className="flex" aria-hidden={copy || undefined} data-marquee-copy={copy || undefined}>
+                <ServiceCard service={service} copy={copy} />
               </li>
-            ))}
-          </ol>
-        </div>
+            )
+          })}
+        </ul>
+      </div>
 
-        <div className="rise mt-16 text-center" style={{ '--i': 7 }}>
-          <Link
-            to="/services/"
-            className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white/70 px-6 py-3 font-semibold text-syz-ink transition-colors duration-300 hover:border-syz-violet-500 hover:text-syz-purple-600"
-          >
-            See all services <span aria-hidden="true">→</span>
-          </Link>
-        </div>
+      <div className="mt-10 text-center">
+        <Link
+          to="/services/"
+          className="inline-flex items-center gap-2 text-syz-purple-600 hover:text-syz-violet-500 font-semibold transition-colors duration-300"
+        >
+          See all services <span aria-hidden="true">→</span>
+        </Link>
       </div>
     </section>
   )
