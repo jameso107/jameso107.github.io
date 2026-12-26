@@ -41,21 +41,33 @@
       systemQuery.addEventListener('change', applyTheme);
     })();
 
-    // Homepage intro: the page content is real HTML (crawlers read it), so when
-    // an intro is about to play this covers it before first paint, until the
-    // intro owns the screen (HomePage.jsx removes the class). The opening plays
-    // once a session, the title transition on every visit. Skipped for reduced
-    // motion. The timeout is a backstop so the page can't stay covered
-    // if the app never starts.
+    // Landing intro: plays once a browser session, and only when the
+    // session's first page is the homepage (not for "Start a project" links
+    // to /#contact, nor for reduced motion). Decided here, before first paint:
+    //   intro-pending  covers the prerendered page until the intro owns the
+    //                  screen (useHomepageIntro lifts it; the timeout is a
+    //                  backstop so the page can't stay covered if JS fails).
+    //   hero-settled   no intro this page load: the headline shows finished
+    //                  (src/styles/landing-intro.css).
+    // window.__syzIntro tells the app to play it (src/hooks/useHomepageIntro.js).
     (function () {
+      var html = document.documentElement;
+      var play = false;
       try {
-        if (location.pathname !== '/') return;
-        if (location.hash === '#contact') return; // "Start a project": straight to the form
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        var html = document.documentElement;
+        var first = !sessionStorage.getItem('syz-landed');
+        sessionStorage.setItem('syz-landed', '1');
+        play = first &&
+          location.pathname === '/' &&
+          location.hash !== '#contact' &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      } catch (e) { play = false; /* storage blocked: never trap the visitor behind the intro */ }
+      window.__syzIntro = play;
+      if (play) {
         html.classList.add('intro-pending');
         setTimeout(function () { html.classList.remove('intro-pending'); }, 6000);
-      } catch (e) { /* storage blocked: show the page */ }
+      } else {
+        html.classList.add('hero-settled');
+      }
     })();
   </script>
 </head>

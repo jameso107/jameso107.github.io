@@ -1,0 +1,83 @@
+/* Primary nav: the page you are on wears a soft violet pill that slides
+   between links (Header.jsx, motion layoutId). Mobile rows get the same tint
+   plus a small brand dot. Both themes; the header glass sits behind either. */
+
+.nav-link {
+  position: relative;
+  isolation: isolate;
+  border-radius: 9999px;
+  padding: 0.375rem 0.875rem;
+  color: #475569;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.nav-link:hover {
+  color: #7c3aed;
+  background-color: rgba(139, 92, 246, 0.07);
+}
+
+.nav-link[aria-current='page'],
+.nav-link[aria-current='page']:hover {
+  color: #6d28d9;
+  background-color: transparent;
+}
+
+.nav-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.22), rgba(147, 51, 234, 0.14));
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.28), 0 4px 14px -6px rgba(139, 92, 246, 0.45);
+}
+
+/* Mobile menu rows */
+.nav-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-row:hover { background-color: rgba(139, 92, 246, 0.07); }
+
+.nav-row[aria-current='page'] {
+  color: #6d28d9;
+  font-weight: 600;
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.22), rgba(147, 51, 234, 0.12));
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.25);
+}
+
+.nav-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  flex: none;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #8b5cf6, #9333ea);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+}
+
+/* Dark planetary theme */
+html.theme-dark .nav-link { color: #aebbd0; }
+html.theme-dark .nav-link:hover {
+  color: #ddd6fe;
+  background-color: rgba(167, 139, 250, 0.1);
+}
+html.theme-dark .nav-link[aria-current='page'],
+html.theme-dark .nav-link[aria-current='page']:hover { color: #ede9fe; background-color: transparent; }
+html.theme-dark .nav-pill {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.38), rgba(147, 51, 234, 0.26));
+  box-shadow: inset 0 0 0 1px rgba(196, 181, 253, 0.32), 0 4px 16px -6px rgba(139, 92, 246, 0.7);
+}
+html.theme-dark .nav-row:hover { background-color: rgba(167, 139, 250, 0.1); }
+html.theme-dark .nav-row[aria-current='page'] {
+  color: #ede9fe;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.34), rgba(147, 51, 234, 0.22));
+  box-shadow: inset 0 0 0 1px rgba(196, 181, 253, 0.3);
+}
+html.theme-dark .nav-dot {
+  background: linear-gradient(135deg, #c4b5fd, #a78bfa);
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.25);
+}

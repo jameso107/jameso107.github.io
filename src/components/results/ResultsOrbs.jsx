@@ -10,9 +10,11 @@ import useInView from '../../hooks/useInView'
 // leaves the results area.
 const ORB = {
   white: {
-    body: 'bg-gradient-to-br from-white to-slate-100 ring-1 ring-slate-300 shadow-[0_0_40px_rgba(100,116,139,0.25)]',
-    text: 'text-syz-ink',
-    sub: 'text-syz-muted',
+    // Literal hex (not from-white / text-syz-ink) so the dark theme's overrides
+    // in src/styles/theme.css can't repaint the white body or its text.
+    body: 'bg-gradient-to-br from-[#ffffff] to-[#f1f5f9] ring-1 ring-[#cbd5e1] shadow-[0_0_40px_rgba(100,116,139,0.25)]',
+    text: 'text-[#0f172a]',
+    sub: 'text-[#475569]',
     size: 'size-48 md:size-52',
   },
   violet: {

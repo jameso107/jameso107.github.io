@@ -26,6 +26,11 @@
 }
 
 .orb-white {
+  /* The logo's left body is white on every ground, in every theme. Literal
+     colours only (no Tailwind from-white / bg-white, which the dark theme in
+     theme.css repaints). On light grounds a slate ring and soft shadow keep it
+     visible instead of changing its colour. */
+  background-color: #ffffff;
   background-image: linear-gradient(to bottom right, #ffffff, #e2e8f0);
   box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.7), 0 0 14px rgba(100, 116, 139, 0.35);
 }
@@ -114,3 +119,11 @@
 }
 
 html.theme-dark .orb-ghost { background: rgba(196,181,253,.10); }
+
+/* Dark theme: the white body stays white; only its halo changes, from a slate
+   ring (for light grounds) to a soft white glow. Its not-yet-joined outline
+   stays a white tint rather than the violet ghost. */
+html.theme-dark .orb-white {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 16px rgba(255, 255, 255, 0.35);
+}
+html.theme-dark .orb-ghost[data-body="white"] { background: rgba(255, 255, 255, 0.14); }

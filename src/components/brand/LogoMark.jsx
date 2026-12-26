@@ -42,6 +42,7 @@ export default function LogoMark({ size = 24, lit = 3, spread = false, assemble 
         return (
           <span
             key={b.key}
+            data-body={b.key}
             className={`logo-orb ${b.order < lit ? `orb-${b.key}` : 'orb-ghost'}`}
             style={{
               width: d,
