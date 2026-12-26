@@ -258,7 +258,16 @@ export default function Definition() {
       window.clearTimeout(settleTimer)
       settleTimer = window.setTimeout(settle, SETTLE_MS)
     }
-    const onResize = () => update(true)
+    // Phones fire resize whenever the address bar slides in or out while
+    // scrolling; only a real width change (rotation, window resize) should
+    // snap the beat. Height-only changes go through the normal walk.
+    let lastWidth = window.innerWidth
+    const onResize = () => {
+      const widthChanged = window.innerWidth !== lastWidth
+      lastWidth = window.innerWidth
+      if (widthChanged) update(true)
+      else onScroll()
+    }
 
     update(true)
     gestureAt = 0 // landing mid-story on load isn't an arrival to hold
@@ -266,9 +275,26 @@ export default function Definition() {
     const active = { passive: false }
     window.addEventListener('scroll', onScroll, passive)
     window.addEventListener('resize', onResize)
-    window.addEventListener('wheel', onWheel, active)
+    // The wheel and touchmove listeners have to be non-passive to hold a
+    // beat, and a non-passive listener on window makes the browser wait on
+    // the main thread before every scroll frame, site wide. So they're only
+    // attached while the story is on (or about to come on) screen; the rest
+    // of the page keeps fast, passive scrolling, which matters most on phones.
+    let claiming = false
+    const claim = (on) => {
+      if (on === claiming) return
+      claiming = on
+      const fn = on ? 'addEventListener' : 'removeEventListener'
+      window[fn]('wheel', onWheel, active)
+      window[fn]('touchmove', onTouchMove, active)
+    }
+    const io =
+      typeof IntersectionObserver === 'function'
+        ? new IntersectionObserver(([entry]) => claim(entry.isIntersecting), { rootMargin: '50% 0px' })
+        : null
+    if (io) io.observe(sectionRef.current)
+    else claim(true)
     window.addEventListener('touchstart', onTouchStart, passive)
-    window.addEventListener('touchmove', onTouchMove, active)
     window.addEventListener('touchend', onTouchEnd, passive)
     window.addEventListener('touchcancel', onTouchEnd, passive)
     window.addEventListener('keydown', onKeyDown)
@@ -278,9 +304,9 @@ export default function Definition() {
       window.clearTimeout(settleTimer)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
-      window.removeEventListener('wheel', onWheel)
+      io?.disconnect()
+      claim(false)
       window.removeEventListener('touchstart', onTouchStart)
-      window.removeEventListener('touchmove', onTouchMove)
       window.removeEventListener('touchend', onTouchEnd)
       window.removeEventListener('touchcancel', onTouchEnd)
       window.removeEventListener('keydown', onKeyDown)
@@ -315,7 +341,7 @@ export default function Definition() {
       className="relative"
       style={{ height: `calc(100vh + ${STEPS.length * BEAT_VH}vh)` }}
     >
-      <div className="sticky top-0 flex h-screen h-svh flex-col overflow-hidden px-6 pt-24 pb-6 [@media(max-height:720px)]:pt-20">
+      <div className="sticky top-0 flex h-screen h-svh flex-col overflow-x-clip px-6 pt-24 pb-6 [@media(max-height:720px)]:pt-20 [@media(max-height:640px)]:!pt-[4.75rem] [@media(max-height:640px)]:!pb-3">
         {/* Light that brightens as the bodies come together */}
         <div
           className="absolute left-1/2 top-[45%] -z-10 h-[30rem] w-[48rem] max-w-[140%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-1000"
@@ -327,12 +353,12 @@ export default function Definition() {
         />
 
         <div className="m-auto w-full max-w-4xl text-center">
-          <h2 className="text-3xl font-extrabold sm:text-4xl tracking-tight text-syz-ink md:text-5xl">
+          <h2 className="text-3xl font-extrabold sm:text-4xl tracking-tight text-syz-ink md:text-5xl [@media(max-height:640px)]:text-2xl">
             What is <span className="brand-text">Syzygy</span>?
           </h2>
 
           {/* The stage: one line, the logo's three bodies */}
-          <div className="relative mx-auto mt-8 h-56 w-full max-w-2xl [--v:56px] sm:h-64 sm:[--v:76px] [@media(max-height:720px)]:mt-4 [@media(max-height:720px)]:h-44" aria-hidden="true">
+          <div className="relative mx-auto mt-8 h-56 w-full max-w-2xl [--v:56px] sm:h-64 sm:[--v:76px] [@media(max-height:720px)]:mt-4 [@media(max-height:720px)]:h-44 [@media(max-height:640px)]:!mt-1 [@media(max-height:640px)]:!h-32 [@media(max-height:640px)]:[--v:44px]" aria-hidden="true">
             <div className="absolute inset-x-[8%] top-1/2 h-px -translate-y-1/2 bg-slate-300/70" />
             <div
               className="brand-fill absolute inset-x-[8%] top-1/2 h-[3px] origin-center -translate-y-1/2 rounded-full transition-[transform,opacity] duration-700"
@@ -355,7 +381,7 @@ export default function Definition() {
                   />
                   <div
                     className={`absolute left-0 top-0 -translate-x-1/2 whitespace-nowrap text-sm font-semibold transition-all duration-500 ${
-                      formed ? 'opacity-0' : on ? 'text-syz-ink' : 'text-slate-400'
+                      formed ? 'opacity-0' : on ? 'text-syz-ink' : 'text-slate-500'
                     }`}
                     style={{ marginTop: `calc(${v(b.d / 2)} + 14px)` }}
                   >
@@ -375,7 +401,7 @@ export default function Definition() {
           </div>
 
           {/* A few words per step, cross-fading in place */}
-          <div className="mt-6 grid [@media(max-height:720px)]:mt-3" aria-live="polite" aria-atomic="true">
+          <div className="mt-6 grid [@media(max-height:720px)]:mt-3 [@media(max-height:640px)]:!mt-1" aria-live="polite" aria-atomic="true">
             {STEPS.map((s, i) => {
               const active = i === step
               return (
@@ -387,7 +413,15 @@ export default function Definition() {
                       ? 'opacity-100 translate-y-0'
                       : `pointer-events-none opacity-0 ${i < step ? '-translate-y-4' : 'translate-y-4'}`
                   }`}
-                  style={{ transition: reducedMotion ? 'none' : 'opacity 500ms ease, transform 500ms ease' }}
+                  style={{
+                    // Outgoing beat clears quickly before the next one fades in,
+                    // so two beats' text never overlap mid-change.
+                    transition: reducedMotion
+                      ? 'none'
+                      : i === step
+                        ? 'opacity 400ms ease 180ms, transform 500ms ease 180ms'
+                        : 'opacity 160ms ease, transform 300ms ease',
+                  }}
                 >
                   <div className="text-sm font-semibold text-syz-purple-600">{s.kicker}</div>
                   <h3 className="mt-1 text-3xl font-bold tracking-tight text-syz-ink md:text-4xl">{s.title}</h3>
@@ -396,7 +430,7 @@ export default function Definition() {
                     <Link
                       to={serviceUrl(s.service.id)}
                       tabIndex={active ? undefined : -1}
-                      className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-syz-purple-600 transition-colors hover:text-syz-violet-500"
+                      className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-syz-purple-600 transition-colors hover:text-syz-violet-500"
                     >
                       {s.service.name}
                       <span aria-hidden="true">→</span>
@@ -419,7 +453,7 @@ export default function Definition() {
           </div>
 
           {/* Explicit controls make the story usable without precise scrolling. */}
-          <nav className="mt-8 flex items-center justify-center gap-1 sm:gap-2 [@media(max-height:720px)]:mt-5" aria-label="What is Syzygy story steps">
+          <nav className="mt-8 flex items-center justify-center gap-1 sm:gap-2 [@media(max-height:720px)]:mt-5 [@media(max-height:640px)]:!mt-2" aria-label="What is Syzygy story steps">
             <button
               type="button"
               onClick={previousStep}

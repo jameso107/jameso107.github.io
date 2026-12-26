@@ -104,7 +104,6 @@ export default function InsightsPage() {
                       key={article.slug}
                       article={article}
                       headingLevel="h2"
-                      variant={idx}
                       style={{ animationDelay: `${Math.min(idx, 6) * 0.08}s` }}
                     />
                   ))}

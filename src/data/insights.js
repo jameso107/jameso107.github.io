@@ -36,6 +36,43 @@ export const AUTHORS = {
   },
 }
 
+// Cover photos, one per article, served from public/images/insights/<slug>.jpg.
+// All from Unsplash (Unsplash License: free for commercial use, no attribution
+// required). Downloaded at 1200x750 via images.unsplash.com with
+// ?w=1200&h=750&fit=crop&fm=jpg. Source photo and photographer for each:
+//   ai-for-document-heavy-work        photo-1450101499163-c8848c66ca85 (photographer not recorded)
+//   ai-governance-for-owner-led-...   photo-1434030216411-0b793f4b4173 (Green Chameleon)
+//   ai-readiness-assessment           photo-1484480974693-6ca0a78fb36b (Glenn Carstens-Peters)
+//   automating-quoting-in-manufact... photo-1581092160562-40aa08e78837 (ThisisEngineering)
+//   build-buy-or-configure            photo-1519389950473-47ba0277781c (Marvin Meyer)
+//   fractional-technology-partner     photo-1581091226825-a6a2a5aee158 (ThisisEngineering)
+//   getting-employees-to-use-ai       photo-1552664730-d307ca884978 (photographer not recorded)
+//   harnessing-ai-aptitude-midwest... photo-1477959858617-67f85cf4f1df (Pedro Lastra)
+//   how-much-does-consulting-cost     photo-1554224155-6726b3ff858f (photographer not recorded)
+//   measuring-ai-roi                  photo-1460925895917-afdab827c52f (Carlos Muza)
+//   prototype-before-you-commit       photo-1581291518857-4e27b48ff24e (photographer not recorded)
+//   what-an-ai-consultant-does        photo-1454165804606-c3d57bc86b40 (Scott Graham)
+//   where-ai-pays-off-first           photo-1586528116311-ad8dd3c8310d (photographer not recorded)
+// Full URL: https://images.unsplash.com/<photo-id>
+// A frontmatter `cover` / `coverAlt` overrides the entry here.
+export const COVER_WIDTH = 1200
+export const COVER_HEIGHT = 750
+const COVER_ALTS = {
+  'ai-for-document-heavy-work': 'A hand with a pen marking up printed paperwork on a desk',
+  'ai-governance-for-owner-led-companies': 'Someone writing a single page of notes at a desk beside a coffee cup',
+  'ai-readiness-assessment': 'A hand ticking boxes on a handwritten checklist in a notebook',
+  'automating-quoting-in-manufacturing': 'An engineer working through technical drawings on a workbench with tools',
+  'build-buy-or-configure': 'A team of laptops and devices around a shared table, seen from above',
+  'fractional-technology-partner': 'An engineer at a laptop beside automated manufacturing equipment',
+  'getting-employees-to-use-ai': 'A team in a workshop session, one person leading at a wall of sticky notes',
+  'harnessing-ai-aptitude-midwest-small-business': 'The Chicago skyline and Lake Michigan at dusk',
+  'how-much-does-consulting-cost': 'Hands reviewing invoices and forms beside a calculator',
+  'measuring-ai-roi': 'A laptop showing a dashboard of charts and figures',
+  'prototype-before-you-commit': 'A hand sketching an early wireframe on paper',
+  'what-an-ai-consultant-does': 'Two people reviewing notes together beside open laptops',
+  'where-ai-pays-off-first': 'A busy distribution warehouse with stocked shelves and boxes',
+}
+
 const WORDS_PER_MINUTE = 225
 const MIN_READING_MINUTES = 3
 
@@ -103,6 +140,8 @@ function normalise(article) {
     html: article.html,
     wordCount: article.wordCount,
     readingMinutes: readingTime(article.wordCount),
+    cover: fm.cover || (COVER_ALTS[fm.slug] ? `/images/insights/${fm.slug}.jpg` : null),
+    coverAlt: fm.coverAlt || COVER_ALTS[fm.slug] || '',
     file: article.file,
   }
 }

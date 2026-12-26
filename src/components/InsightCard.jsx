@@ -1,13 +1,32 @@
 import { Link } from 'react-router-dom'
 import SpotlightCard from './SpotlightCard'
-import OrbArt from './brand/OrbArt'
 import { insightPath } from '../data/routeMeta'
+import { COVER_WIDTH, COVER_HEIGHT } from '../data/insights'
 
-// One article card, led by its own arrangement of the logo's bodies
-// (OrbArt), which line up on an axis when the card is hovered or focused.
-// `featured` renders the large variant at the top of /insights/, art beside
+// One article card, led by its cover photo (see COVER_ALTS in data/insights.js).
+// `featured` renders the large variant at the top of /insights/, photo beside
 // the words. No dates anywhere, by design: articles are evergreen.
-export default function InsightCard({ article, featured = false, style, headingLevel = 'h3', className = 'animate-reveal', variant }) {
+
+// Cover photo with a faint brand tint; zooms a touch on card hover.
+function Cover({ article, className = '' }) {
+  return (
+    <div className={`relative overflow-hidden bg-slate-100 ${className}`}>
+      {article.cover && (
+        <img
+          src={article.cover}
+          alt={article.coverAlt}
+          width={COVER_WIDTH}
+          height={COVER_HEIGHT}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+        />
+      )}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-syz-violet/20 via-transparent to-syz-sky/10" aria-hidden="true" />
+    </div>
+  )
+}
+export default function InsightCard({ article, featured = false, style, headingLevel = 'h3', className = 'animate-reveal' }) {
   const Heading = headingLevel
   const href = `${insightPath(article.slug)}/`
   const meta = (
@@ -42,7 +61,7 @@ export default function InsightCard({ article, featured = false, style, headingL
               Read the article {arrow}
             </span>
           </div>
-          <OrbArt seed={article.slug} variant={4} size={88} className="order-1 h-56 md:order-2 md:h-full md:min-h-[22rem]" />
+          <Cover article={article} className="order-1 aspect-[16/10] md:order-2 md:aspect-auto md:h-full md:min-h-[22rem]" />
         </Link>
       </SpotlightCard>
     )
@@ -55,7 +74,7 @@ export default function InsightCard({ article, featured = false, style, headingL
       style={style}
     >
       <Link to={href} className="group relative z-10 flex flex-1 flex-col">
-        <OrbArt seed={article.slug} variant={variant} className="h-40" />
+        <Cover article={article} className="aspect-[16/10]" />
         <div className="flex flex-1 flex-col p-6 md:p-7">
           {meta}
           <Heading className="mt-2 text-xl font-bold leading-snug text-slate-900 transition-colors duration-300 group-hover:text-syz-purple-600">

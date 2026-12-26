@@ -124,6 +124,7 @@ export const insightMeta = (article) => ({
   keywords: article.keywords.join(', '),
   canonicalUrl: insightUrl(article.slug),
   ogType: 'article',
+  ...(article.cover && { ogImage: article.cover.startsWith('http') ? article.cover : `${SITE_URL}${article.cover}` }),
 })
 
 export const NOT_FOUND_META = {

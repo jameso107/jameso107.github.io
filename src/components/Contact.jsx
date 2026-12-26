@@ -46,7 +46,7 @@ export default function Contact({
           {' '}&middot; {PHONE_TAGLINE}
         </p>
 
-        <p className="rise mt-3 text-center text-slate-500" style={{ '--i': 2 }}>
+        <p className="rise mt-3 text-center text-syz-muted" style={{ '--i': 2 }}>
           Prefer to talk first? Call{' '}
           <a href={PHONE_TEL_HREF} className="font-semibold text-slate-800 hover:text-syz-purple-600 underline-offset-4 hover:underline transition-colors duration-200">
             {PHONE_DISPLAY}

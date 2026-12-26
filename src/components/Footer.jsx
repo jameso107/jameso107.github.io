@@ -41,25 +41,25 @@ export default function Footer() {
             </span>
           </div>
 
-          <nav className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm" aria-label="Footer">
+          <nav className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm" aria-label="Footer">
             {footerLinks.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
-                className="text-slate-500 hover:text-violet-700 transition-colors duration-200"
+                className="inline-flex min-h-11 items-center text-slate-500 hover:text-violet-700 transition-colors duration-200"
               >
                 {link.label}
               </Link>
             ))}
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="text-slate-500 hover:text-violet-700 transition-colors duration-200"
+              className="inline-flex min-h-11 items-center text-slate-500 hover:text-violet-700 transition-colors duration-200"
             >
               Contact
             </a>
             <a
               href={AI_ASSISTANT_PHONE_TEL_HREF}
-              className="text-slate-500 hover:text-violet-700 transition-colors duration-200 whitespace-nowrap"
+              className="inline-flex min-h-11 items-center text-slate-500 hover:text-violet-700 transition-colors duration-200 whitespace-nowrap"
             >
               {AI_ASSISTANT_PHONE_DISPLAY}
             </a>

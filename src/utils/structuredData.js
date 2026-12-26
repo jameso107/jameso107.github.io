@@ -194,7 +194,7 @@ export const articleSchema = (article, canonicalUrl) => ({
   '@id': `${canonicalUrl}#article`,
   headline: article.title,
   description: article.dek,
-  image: DEFAULT_IMAGE,
+  image: article.cover ? absolute(article.cover) : DEFAULT_IMAGE,
   author: {
     '@type': 'Person',
     name: article.author.name,

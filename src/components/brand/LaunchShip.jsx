@@ -208,11 +208,24 @@ export default function LaunchShip() {
     html.style.scrollBehavior = 'auto'
     const from = window.scrollY
     const t0 = performance.now()
+    // A swipe, wheel or key press hands scrolling back to the visitor.
+    let stopped = false
+    const stop = () => {
+      stopped = true
+      html.style.scrollBehavior = prev
+      window.removeEventListener('wheel', stop)
+      window.removeEventListener('touchstart', stop)
+      window.removeEventListener('keydown', stop)
+    }
+    window.addEventListener('wheel', stop, { passive: true })
+    window.addEventListener('touchstart', stop, { passive: true })
+    window.addEventListener('keydown', stop)
     const step = (now) => {
+      if (stopped) return
       const p = clamp((now - t0) / ms)
       window.scrollTo(0, from + (y - from) * easeInOut(p))
       if (p < 1) requestAnimationFrame(step)
-      else html.style.scrollBehavior = prev
+      else stop()
     }
     requestAnimationFrame(step)
   }

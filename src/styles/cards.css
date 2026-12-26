@@ -17,10 +17,18 @@
   transition: opacity 400ms ease, transform 500ms cubic-bezier(.2,.7,.2,1);
 }
 
-.group:hover > .card-hover-glow,
 .group:focus-within > .card-hover-glow {
   opacity: .12;
   transform: scaleX(1);
+}
+
+/* Hover only where hovering is real: on touch screens a tap would leave the
+   glow stuck on (same rule as Tailwind's hoverOnlyWhenSupported). */
+@media (hover: hover) and (pointer: fine) {
+  .group:hover > .card-hover-glow {
+    opacity: .12;
+    transform: scaleX(1);
+  }
 }
 
 .work-pill {
@@ -43,15 +51,17 @@
   pointer-events: none;
 }
 
-.work-pill:hover::before {
-  opacity: 1;
-}
+@media (hover: hover) and (pointer: fine) {
+  .work-pill:hover::before {
+    opacity: 1;
+  }
 
-.work-pill:hover {
-  background: rgba(255, 255, 255, 0.68);
-  box-shadow:
-    0 14px 34px -18px rgba(139, 92, 246, 0.58),
-    0 10px 24px -18px rgba(14, 165, 233, 0.42);
+  .work-pill:hover {
+    background: rgba(255, 255, 255, 0.68);
+    box-shadow:
+      0 14px 34px -18px rgba(139, 92, 246, 0.58),
+      0 10px 24px -18px rgba(14, 165, 233, 0.42);
+  }
 }
 
 html.theme-dark .work-pill {

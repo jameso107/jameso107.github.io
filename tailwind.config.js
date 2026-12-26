@@ -48,5 +48,11 @@ export default {
     },
   },
   plugins: [],
+  // hover: utilities only apply on devices that can really hover. On phones a
+  // tap otherwise leaves cards stuck in their hover state (lifted, scaled,
+  // recoloured) until the next tap somewhere else.
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
 }
 

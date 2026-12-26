@@ -1,8 +1,9 @@
 /* Homepage landing transition (the opening -> title -> align phases set by useHomepageIntro). */
 
 /* Before first paint, index.html covers the prerendered homepage in the
-   page's own colour when an intro is about to play, so the full page never
-   flashes up first. HomePage.jsx lifts it (a timeout there is the backstop). */
+   page's own colour when the intro is about to play, so the full page never
+   flashes up first. useHomepageIntro lifts it (a timeout in index.html is
+   the backstop). */
 html.intro-pending body::after {
   content: "";
   position: fixed;
@@ -11,9 +12,22 @@ html.intro-pending body::after {
   background: var(--page-bg, #f0edfe);
 }
 
+/* No intro this visit (index.html or useHomepageIntro sets html.hero-settled:
+   any visit but the session's landing on the homepage). The headline and
+   copy appear already finished: each entrance jumps straight to its last
+   frame, so the end state is exactly the one the intro lands on. */
+html.hero-settled .hero-story-phrase,
+html.hero-settled .hero-story-connector,
+html.hero-settled .headline-business,
+html.hero-settled .hero-story-period,
+html.hero-settled .landing-reveal {
+  animation-delay: 0s !important;
+  animation-duration: 0s !important;
+}
+
 /* Homepage entrance, in three phases (HomePage.jsx sets the classes).
 
-   opening  First visit this session: the logo's three bodies orbit, align
+   opening  The session's landing only: the logo's three bodies orbit, align
             and fly up into the header logo (OpeningAnimation.jsx) over a
             blank page. The headline waits, its animations held back so they
             start fresh when the next phase begins.

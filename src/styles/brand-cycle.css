@@ -76,6 +76,25 @@
   to { transform: translate(var(--dx, 8%), var(--dy, -6%)) scale(1.18); }
 }
 
+/* Phones: animating the colour of a big blurred blob re-rasterises the blur
+   every frame, which drains battery and stutters scrolling. Each blob keeps
+   its own fixed brand colour and only drifts (a compositor-only transform). */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .brand-aurora > span {
+    animation: aurora-drift var(--t, 20s) ease-in-out infinite alternate var(--d, 0s);
+    background-color: #8b5cf6;
+    will-change: transform;
+  }
+
+  .brand-aurora > span:nth-child(2) {
+    background-color: #0ea5e9;
+  }
+
+  .brand-aurora > span:nth-child(3) {
+    background-color: #9333ea;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .brand-text,
   .brand-fill,

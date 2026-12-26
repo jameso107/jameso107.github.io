@@ -215,3 +215,17 @@ html.theme-dark .hover\:text-syz-purple-600:hover { color: #ddd6fe; }
 html.theme-dark .hover\:border-slate-300:hover { border-color: rgba(167, 139, 250, 0.38); }
 
 html.theme-dark footer { border-top-color: rgba(148,163,184,.16); }
+
+/* Phones: small subtext sits on light glass and soft gradients, where the
+   desktop greys read washed out. Darken them a step (and brighten them a
+   step in dark mode) so every supporting line stays clearly legible. */
+@media (max-width: 767px) {
+  html:not(.theme-dark) main .text-syz-muted,
+  html:not(.theme-dark) main .text-slate-600 { color: #334155; }
+  html:not(.theme-dark) main .text-syz-muted-2,
+  html:not(.theme-dark) main .text-slate-500 { color: #475569; }
+  html:not(.theme-dark) main .text-slate-400 { color: #64748b; }
+
+  html.theme-dark main .text-syz-muted { color: #d5deeb; }
+  html.theme-dark main .text-syz-muted-2 { color: #b9c5d6; }
+}

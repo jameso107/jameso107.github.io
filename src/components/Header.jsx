@@ -39,9 +39,22 @@ export default function Header() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
+  // Close the mobile menu on any navigation (links, Back) and on Escape.
+  useEffect(() => {
+    setIsMenuOpen(false)
+  }, [location.pathname, location.hash])
+
+  useEffect(() => {
+    if (!isMenuOpen) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') setIsMenuOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [isMenuOpen])
+
   const handleLogoClick = (e) => {
     // Returning home is navigation only; the opening is persistent and must
     // never replay or reload the page.
+    setIsMenuOpen(false)
     if (location.pathname === '/') {
       e.preventDefault()
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -95,7 +108,7 @@ export default function Header() {
           <div data-intro-fade className="flex items-center gap-2 md:hidden">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="inline-flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition-all duration-200"
+              className="inline-flex size-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition-all duration-200"
               aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMenuOpen}
             >

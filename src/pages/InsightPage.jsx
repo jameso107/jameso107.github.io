@@ -6,7 +6,7 @@ import SEO from '../components/SEO'
 import FAQ from '../components/FAQ'
 import InsightCard from '../components/InsightCard'
 import { routeMeta, insightMeta, START_PROJECT_HREF } from '../data/routeMeta'
-import { getInsight, getRelated } from '../data/insights'
+import { getInsight, getRelated, COVER_WIDTH, COVER_HEIGHT } from '../data/insights'
 import { getServiceForCta, serviceUrl } from '../data/services'
 import { graph, articleSchema, breadcrumbSchema, faqSchema } from '../utils/structuredData'
 
@@ -132,7 +132,22 @@ export default function InsightPage() {
                   By <span className="text-slate-800">{author.name}</span>
                 </span>
               </div>
-              <div className="mt-8 h-1 w-24 rounded-full bg-gradient-to-r from-violet-400 to-sky-400"></div>
+              {article.cover ? (
+                <figure className="relative mt-10 overflow-hidden rounded-3xl border border-slate-200 bg-slate-100 shadow-xl shadow-syz-violet/10">
+                  <img
+                    src={article.cover}
+                    alt={article.coverAlt}
+                    width={COVER_WIDTH}
+                    height={COVER_HEIGHT}
+                    fetchpriority="high"
+                    decoding="async"
+                    className="block aspect-[16/10] h-auto w-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-syz-violet/15 via-transparent to-syz-sky/10" aria-hidden="true" />
+                </figure>
+              ) : (
+                <div className="mt-8 h-1 w-24 rounded-full bg-gradient-to-r from-violet-400 to-sky-400"></div>
+              )}
             </header>
 
             {/* Key takeaways */}

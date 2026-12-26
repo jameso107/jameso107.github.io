@@ -25,7 +25,7 @@ export default function Hero() {
   }
 
   return (
-    <section ref={sectionRef} className="relative flex min-h-screen flex-col justify-center overflow-x-clip pt-36 pb-32 md:pt-44 md:pb-40 isolate">
+    <section ref={sectionRef} className="relative flex min-h-screen min-h-svh flex-col justify-center overflow-x-clip pt-36 pb-32 md:pt-44 md:pb-40 isolate">
       <div className="mx-auto w-full" style={{ maxWidth: 'min(60rem, calc(100vw - clamp(3rem, 30vw - 4rem, 22rem)))' }}>
         <div className="hero-story-stack text-center">
           <h1
