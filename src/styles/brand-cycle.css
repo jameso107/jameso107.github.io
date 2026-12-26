@@ -1,0 +1,89 @@
+/* Brand colour cycle: brand-text, brand-fill, brand-hue, aurora. */
+
+/* ------------------------------------------------------------------------
+   Brand colour cycle. Every moving colour on the homepage runs through the
+   same approved Design System sequence: violet-500 → purple-600 → blue →
+   sky → cyan and back. Text uses the deeper stops only (sky-600 instead of
+   cyan) so it stays readable on the light ground.
+   ------------------------------------------------------------------------ */
+:root {
+  --cycle-text: linear-gradient(90deg, #8b5cf6, #9333ea, #3b82f6, #0284c7, #8b5cf6);
+  --cycle-fill: linear-gradient(90deg, #8b5cf6, #9333ea, #3b82f6, #0ea5e9, #22d3ee, #8b5cf6);
+}
+
+/* Gradient text that slowly pans through the cycle. Offset words with a
+   negative animation-delay so neighbours never match. */
+.brand-text {
+  background-image: var(--cycle-text);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brand-pan 10s linear infinite;
+}
+
+/* The same cycle as a fill: lines, bars, buttons, accents. */
+.brand-fill {
+  background-image: var(--cycle-fill);
+  background-size: 200% 100%;
+  animation: brand-pan 10s linear infinite;
+}
+
+@keyframes brand-pan {
+  from { background-position: 0% 0; }
+  to { background-position: 200% 0; }
+}
+
+/* A solid colour that walks the cycle (dots, nodes, blobs). */
+.brand-hue {
+  animation: brand-hue 16s linear infinite;
+}
+
+@keyframes brand-hue {
+  0%, 100% { background-color: #8b5cf6; }
+  20% { background-color: #9333ea; }
+  40% { background-color: #3b82f6; }
+  60% { background-color: #0ea5e9; }
+  80% { background-color: #22d3ee; }
+}
+
+/* Aurora: a few large blurred blobs, each walking the colour cycle at a
+   different point and drifting slowly, so the light is always shifting. */
+.brand-aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.brand-aurora > span {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  translate: -50% -50%;
+  filter: blur(var(--blur, 80px));
+  opacity: var(--o, 0.4);
+  animation:
+    brand-hue 18s linear infinite var(--d, 0s),
+    aurora-drift var(--t, 20s) ease-in-out infinite alternate var(--d, 0s);
+}
+
+@keyframes aurora-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(var(--dx, 8%), var(--dy, -6%)) scale(1.18); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-text,
+  .brand-fill,
+  .brand-hue,
+  .brand-aurora > span {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}

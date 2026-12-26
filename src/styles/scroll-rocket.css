@@ -1,0 +1,122 @@
+/* The scroll bar as a rocket (ScrollRocket.jsx). Desktop only: the same
+   media query as the component, which also hides the native scroll bar. */
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.scroll-rocket {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: 2.5rem;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.scroll-rocket.is-on {
+  opacity: 1;
+  transition-duration: 0.2s;
+}
+
+/* Steps aside while the "Start a project" rocket is flying. */
+html.ship-flying .scroll-rocket {
+  opacity: 0;
+}
+
+/* Hover target along the right edge, always live, like a scroll bar's gutter. */
+.scroll-rocket-edge {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 14px;
+  pointer-events: auto;
+}
+
+.scroll-rocket-track {
+  position: absolute;
+  right: 19px;
+  width: 2px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+}
+
+/* How far down the page: fills from the top to the rocket. */
+.scroll-rocket-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: top;
+  transform: scaleY(0);
+  opacity: 0.8;
+}
+
+/* translate3d set per frame puts this at the rocket's centre line. */
+.scroll-rocket-ship {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  width: 24px;
+  height: 0;
+  will-change: transform;
+}
+
+.scroll-rocket-turn {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 72px;
+  height: 40px;
+  transform: translate(-50%, -50%) rotate(90deg) scale(0.6);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  cursor: grab;
+}
+
+.scroll-rocket.is-on .scroll-rocket-turn {
+  pointer-events: auto;
+}
+
+.scroll-rocket-turn.is-up {
+  transform: translate(-50%, -50%) rotate(-90deg) scale(0.6);
+}
+
+html.rocket-dragging,
+html.rocket-dragging .scroll-rocket-turn {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* Engine flame: lit only while the page is moving. */
+.scroll-rocket-flame {
+  position: absolute;
+  right: 56px;
+  top: 50%;
+  width: 2.5rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  transform-origin: right;
+  transform: translateY(-50%) scaleX(0.2);
+  opacity: 0;
+  filter: blur(3px);
+  animation-duration: 0.6s;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.scroll-rocket.is-moving .scroll-rocket-flame {
+  opacity: 0.9;
+  transform: translateY(-50%) scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-rocket,
+  .scroll-rocket-turn,
+  .scroll-rocket-flame {
+    transition: none;
+  }
+}

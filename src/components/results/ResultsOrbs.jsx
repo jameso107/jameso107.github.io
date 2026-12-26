@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { results, RESULTS_FOOTNOTE } from './resultsData'
 import { CountUp } from './useCountUp'
+import useInView from '../../hooks/useInView'
 
 // The syzygy: three orbs in the logo's colours (white, violet, sky) sit on
 // one line, each holding a number. Hovering an orb (or focusing it, or
@@ -31,15 +32,18 @@ const ORB = {
 export default function ResultsOrbs() {
   const [open, setOpen] = useState(null)
   const active = results.find((r) => r.id === open)
+  const ref = useInView()
 
   return (
-    <section id="results" className="relative overflow-x-clip py-24">
+    <section id="results" ref={ref} className="relative overflow-x-clip py-24">
       <div className="absolute inset-0 -z-10">
         <div className="absolute left-1/2 top-1/3 h-96 w-[40rem] -translate-x-1/2 rounded-full bg-syz-violet/15 blur-3xl"></div>
       </div>
       <div className="mx-auto max-w-6xl px-6">
-        <div className="mb-14 text-center animate-reveal">
-          <h2 className="text-4xl font-extrabold text-syz-ink md:text-5xl">Results</h2>
+        <div className="rise mb-14 text-center">
+          <h2 className="text-4xl font-extrabold tracking-tight text-syz-ink md:text-5xl">
+            See our <span className="brand-text">work</span>.
+          </h2>
           <p className="mt-3 text-syz-muted">Hover over an orb to see the story.</p>
         </div>
 
@@ -60,10 +64,10 @@ export default function ResultsOrbs() {
                 onClick={() => setOpen(result.id)}
                 aria-expanded={selected}
                 aria-controls="results-orb-story"
-                className={`relative flex shrink-0 flex-col items-center justify-center rounded-full text-center transition-all duration-500 animate-reveal hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-syz-violet/50 ${o.size} ${o.body} ${
+                className={`relative flex shrink-0 flex-col items-center justify-center rounded-full text-center rise transition-all duration-500 hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-syz-violet/50 ${o.size} ${o.body} ${
                   selected ? 'scale-105 ring-4 ring-syz-violet/40' : open ? 'opacity-60 hover:opacity-100' : ''
                 }`}
-                style={{ animationDelay: `${idx * 0.12}s` }}
+                style={{ '--i': idx + 1 }}
               >
                 <CountUp value={result.value} suffix={result.suffix} className={`text-5xl font-extrabold leading-none tracking-tight md:text-6xl ${o.text}`} />
                 <span className={`mt-2 max-w-[9rem] text-sm font-semibold leading-snug ${o.sub}`}>{result.unit}</span>
@@ -90,7 +94,7 @@ export default function ResultsOrbs() {
 
         </div>
 
-        <p className="mt-8 text-center text-sm text-syz-muted-2">{RESULTS_FOOTNOTE}</p>
+        <p className="rise mt-8 text-center text-sm text-syz-muted-2" style={{ '--i': 4 }}>{RESULTS_FOOTNOTE}</p>
       </div>
     </section>
   )

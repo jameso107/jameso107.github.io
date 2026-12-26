@@ -1,59 +1,71 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import StarBorder from './StarBorder'
 import CertificationBadge from './CertificationBadge'
 import { START_PROJECT_HREF } from '../data/routeMeta'
-import HeroOrbits from './hero/HeroOrbits'
 
-// The `data-intro-*` hooks are for the homepage opening animation, which
-// reveals the copy step by step as it fades away (see the intro rules in
-// index.css). `data-hero-word` marks the three aligned terms: hovering one
-// lines the orbiting bodies up (HeroOrbits.jsx).
 export default function Hero() {
   const sectionRef = useRef(null)
-  const [focusWord, setFocusWord] = useState(null)
+  const workLinkRef = useRef(null)
 
-  const word = (key) => ({
-    'data-hero-word': key,
-    onMouseEnter: () => setFocusWord(key),
-    onMouseLeave: () => setFocusWord(null),
-  })
+  const handleWorkMove = (event) => {
+    const rect = workLinkRef.current?.getBoundingClientRect()
+    if (!rect) return
+    workLinkRef.current.style.setProperty('--work-x', `${event.clientX - rect.left}px`)
+    workLinkRef.current.style.setProperty('--work-y', `${event.clientY - rect.top}px`)
+  }
+
+  const handleWorkLeave = () => {
+    workLinkRef.current?.style.setProperty('--work-x', '50%')
+    workLinkRef.current?.style.setProperty('--work-y', '50%')
+  }
+
+  const handleWorkClick = (event) => {
+    event.preventDefault()
+    document.getElementById('results')?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }
 
   return (
-    <section ref={sectionRef} className="relative min-h-screen flex flex-col justify-center pt-36 md:pt-44 pb-36 md:pb-44 overflow-x-clip isolate">
-      <HeroOrbits sectionRef={sectionRef} focusWord={focusWord} />
-
-      {/* The copy column leaves a band of empty space on each side (wider
-          on wider screens) for the orbit tracks to run through. */}
-      <div className="mx-auto w-full" style={{ maxWidth: 'min(60rem, calc(100vw - clamp(5rem, 30vw - 4rem, 22rem)))' }}>
-        <div className="space-y-8 animate-reveal text-center">
-          <div data-intro-reveal style={{ '--intro-step': 0 }} className="inline-flex items-center gap-3 rounded-full border border-slate-200 bg-gradient-to-r from-white to-white/60 backdrop-blur-sm px-6 py-3 text-sm md:text-base text-slate-600 shadow-sm">
-            <span className="relative flex size-3 md:size-4">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-syz-sky opacity-75"></span>
-              <span className="relative inline-flex size-3 md:size-4 rounded-full bg-syz-sky"></span>
+    <section ref={sectionRef} className="relative flex min-h-screen flex-col justify-center overflow-x-clip pt-36 pb-32 md:pt-44 md:pb-40 isolate">
+      <div className="mx-auto w-full" style={{ maxWidth: 'min(60rem, calc(100vw - clamp(3rem, 30vw - 4rem, 22rem)))' }}>
+        <div className="hero-story-stack text-center">
+          <h1
+            data-intro-reveal
+            style={{ '--intro-step': 0 }}
+            className="hero-story-title mx-auto max-w-5xl overflow-visible pb-[0.28em] pt-[0.12em] text-4xl font-extrabold leading-[1.18] tracking-tight text-syz-ink sm:text-5xl lg:text-6xl xl:text-7xl"
+          >
+            {/* Each word is kept on one line with the punctuation that follows it
+                (whitespace-nowrap groups), so narrow screens never start a line
+                with ", and" or leave the period on a line of its own. */}
+            <span className="hero-story-phrase hero-story-aligning">Aligning</span>{' '}
+            <span className="whitespace-nowrap">
+              <span className="hero-story-phrase hero-story-ai text-syz-violet-500">AI</span>
+              <span className="hero-story-connector hero-story-connector-ai">,</span>
+            </span>{' '}
+            <span className="whitespace-nowrap">
+              <span className="hero-story-phrase hero-story-people text-syz-sky">people</span>
+              <span className="hero-story-connector hero-story-connector-and">, and</span>
+            </span>{' '}
+            <span className="whitespace-nowrap">
+              <span className="hero-story-phrase hero-story-business headline-business">your business</span>
+              <span className="hero-story-period" aria-hidden="true">.</span>
             </span>
-            Now booking new clients
-          </div>
-
-          {/* Solid design-system colours (no shine sweep, which washed the
-              letters out on the light background): AI syz-violet-500, people
-              syz-sky, and "your business" over the violet→sky underline. */}
-          <h1 data-intro-reveal style={{ '--intro-step': 1 }} className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold leading-[1.1] max-w-5xl mx-auto">
-            Aligning{' '}
-            <span {...word('ai')} className="text-syz-violet-500">AI</span>,{' '}
-            <span {...word('people')} className="text-syz-sky">people</span>, and{' '}
-            <span {...word('business')} className="relative inline-block whitespace-nowrap">
-              <span className="relative z-10">your business</span>
-              <span className="hero-underline absolute inset-x-0 bottom-[0.04em] h-[0.16em] rounded-full bg-gradient-to-r from-syz-violet-500 to-syz-sky opacity-80" />
-            </span>
-            .
           </h1>
 
-          <p data-intro-reveal style={{ '--intro-step': 2 }} className="text-base md:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
-            SYZYGY helps small and mid-sized businesses find, prototype, and implement the highest-return
-            opportunities. We’re all-in on AI, all-in on you.
+          <p
+            data-intro-reveal
+            style={{ '--intro-step': 1 }}
+            className="landing-reveal landing-reveal-copy mx-auto max-w-xl text-sm leading-relaxed text-syz-muted sm:text-base md:text-base"
+          >
+            <span className="hero-description-lead">SYZYGY helps small and mid-sized businesses</span>{' '}
+            <span className="hero-description-action">find, prototype, and implement</span>{' '}
+            the highest-return opportunities. We’re all-in on AI, all-in on{' '}
+            <span className="hero-you">
+              you
+            </span>
+            .
           </p>
 
-          <div data-intro-reveal style={{ '--intro-step': 3 }} className="flex flex-wrap items-center justify-center gap-4">
+          <div data-intro-reveal style={{ '--intro-step': 2 }} className="landing-reveal landing-reveal-actions flex flex-wrap items-center justify-center gap-4">
             <StarBorder
               as="a"
               href={START_PROJECT_HREF}
@@ -65,15 +77,27 @@ export default function Hero() {
             >
               Start a project
             </StarBorder>
+            <a
+              ref={workLinkRef}
+              href="#results"
+              onClick={handleWorkClick}
+              onMouseMove={handleWorkMove}
+              onMouseLeave={handleWorkLeave}
+              className="work-pill group relative isolate inline-flex items-center gap-2 overflow-hidden rounded-full border border-syz-violet/20 px-6 py-4 text-base font-semibold text-syz-ink transition-[transform,border-color,box-shadow,color] duration-300 hover:-translate-y-0.5 hover:border-syz-violet/50 hover:text-syz-purple-600"
+            >
+              See our work
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-4 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden="true">
+                <path d="M12 5v14M5 12l7 7 7-7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
           </div>
 
-          <div data-intro-reveal style={{ '--intro-step': 4 }} className="pt-4 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-4">
+          <div data-intro-reveal style={{ '--intro-step': 3 }} className="landing-reveal landing-reveal-badges flex flex-col items-center justify-center gap-4 pt-4 sm:flex-row sm:flex-wrap">
             <CertificationBadge program="Claude Startup Program" />
             <CertificationBadge program="Claude Cybersecurity Program" />
           </div>
         </div>
       </div>
-
     </section>
   )
 }

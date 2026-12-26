@@ -1,0 +1,77 @@
+/* Scroll-in reveals (.will-rise / .rise) and the "How we work" steps line. */
+
+/* Scroll-in: elements with .rise settle into place when their section
+   scrolls into view (useInView.js explains when). Visible is the default:
+   only .will-rise:not(.is-in) hides anything, so the prerendered HTML, a page
+   whose script never runs, and any failure all show the content.
+
+   It's an animation on the separate `translate` property, not a transition
+   on `transform`, so it never fights an element's own hover lift, scale or
+   transition classes, and fill-mode backwards hands control straight back
+   to them when it ends. --i staggers siblings. */
+.will-rise:not(.is-in) .rise {
+  opacity: 0;
+  translate: 0 18px;
+}
+
+.will-rise.is-in .rise {
+  animation: rise-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+
+/* Never print, or leave on screen, something still waiting to rise. */
+@media print {
+  .will-rise .rise,
+  .animate-reveal {
+    opacity: 1 !important;
+    translate: none !important;
+    animation: none !important;
+  }
+
+  .will-rise .steps-line,
+  .will-rise .divider-line {
+    transform: none !important;
+  }
+}
+
+/* "How we work": the line draws across, then each step lands on it. */
+.steps-line {
+  transform-origin: left center;
+  transition: transform 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+}
+
+.will-rise:not(.is-in) .steps-line {
+  transform: scaleX(0);
+}
+
+@media (max-width: 767px) {
+  .steps-line {
+    transform-origin: center top;
+  }
+
+  .will-rise:not(.is-in) .steps-line {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-reveal,
+  .will-rise .rise {
+    animation: none;
+    opacity: 1;
+    translate: none;
+  }
+
+  .steps-line,
+  .will-rise:not(.is-in) .steps-line {
+    transition: none;
+    transform: none;
+  }
+}

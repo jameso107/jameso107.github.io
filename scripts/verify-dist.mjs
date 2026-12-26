@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Post-build checks for dist/ (`npm run verify`). Exits non-zero on any failure.
 //
-// For every dist/**/index.html (except the legacy /blog/ and /pricing/ redirect stubs):
+// For every dist/**/index.html (except the legacy /blog/, /pricing/ and /careers/ redirect stubs):
 //   - non-empty text inside #root
 //   - exactly one <h1>
 //   - <title> of 60 characters or fewer
@@ -11,7 +11,7 @@
 // Plus: sitemap.xml lists the homepage, every static route and every insights
 // article, and no /blog/ or archived URLs; every Markdown article in
 // src/content/insights/ produced a page (none skipped); the archived pages
-// (/case-studies/, /process/) carry noindex; the /blog/ and /pricing/ stubs redirect to live pages; llms.txt, robots.txt,
+// (/case-studies/, /process/) carry noindex; the /blog/, /pricing/ and /careers/ stubs redirect to live pages; llms.txt, robots.txt,
 // CNAME, favicon.png and og-image.png exist.
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'fs'
@@ -25,7 +25,7 @@ const SITE_URL = 'https://syzygy.services'
 
 // Indexable routes that must always be in the sitemap (in addition to the
 // articles, which are discovered from dist/).
-const STATIC_ROUTES = ['/', '/services/', '/team/', '/careers/', '/insights/']
+const STATIC_ROUTES = ['/', '/services/', '/team/', '/insights/']
 
 // Pages still built and reachable, but kept out of the nav, the sitemap and
 // the index.
@@ -36,6 +36,7 @@ const ARCHIVED_PAGES = ['case-studies/index.html', 'process/index.html']
 const STUB_TARGETS = {
   'blog/': `${SITE_URL}/insights/`,
   'pricing/': `${SITE_URL}/services/`,
+  'careers/': `${SITE_URL}/`,
 }
 const stubPrefix = (rel) => Object.keys(STUB_TARGETS).find((prefix) => rel.startsWith(prefix))
 
@@ -137,6 +138,7 @@ for (const file of realPages) {
   // Links to retired URLs must not survive anywhere in the app markup.
   if (/href="\/blog(\/|")/.test(rootHtml)) fail(rel, 'links to legacy /blog/ URL')
   if (/href="\/pricing(\/|"|#)/.test(rootHtml)) fail(rel, 'links to retired /pricing/ URL (now /services/)')
+  if (/href="\/careers(\/|"|#)/.test(rootHtml)) fail(rel, 'links to retired /careers/ URL (now redirects home)')
 
   rows.push({
     page: rel === 'index.html' ? '/' : `/${rel.replace(/index\.html$/, '')}`,
@@ -172,6 +174,7 @@ for (const file of stubs) {
 }
 if (!stubs.some((file) => relative(dist, file) === 'blog/index.html')) fail('blog/index.html', 'legacy /blog/ stub missing')
 if (!stubs.some((file) => relative(dist, file) === 'pricing/index.html')) fail('pricing/index.html', 'retired /pricing/ stub missing')
+if (!stubs.some((file) => relative(dist, file) === 'careers/index.html')) fail('careers/index.html', 'retired /careers/ stub missing')
 
 // Every Markdown article must have produced a page (the loader skips invalid
 // files with a warning instead of failing the build, so catch that here).
@@ -192,6 +195,7 @@ else {
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
   if (locs.some((loc) => loc.includes('/blog'))) fail('sitemap.xml', 'contains a /blog/ URL')
   if (locs.some((loc) => loc.includes('/pricing'))) fail('sitemap.xml', 'contains a /pricing/ URL')
+  if (locs.some((loc) => loc.includes('/careers'))) fail('sitemap.xml', 'contains a /careers/ URL')
   for (const page of ARCHIVED_PAGES) {
     const url = `${SITE_URL}/${page.replace(/index\.html$/, '')}`
     if (locs.includes(url)) fail('sitemap.xml', `contains archived ${url}`)

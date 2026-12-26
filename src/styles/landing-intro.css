@@ -1,0 +1,165 @@
+/* Homepage landing transition (the opening -> title -> align phases set by useHomepageIntro). */
+
+/* Before first paint, index.html covers the prerendered homepage in the
+   page's own colour when an intro is about to play, so the full page never
+   flashes up first. HomePage.jsx lifts it (a timeout there is the backstop). */
+html.intro-pending body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--page-bg, #f0edfe);
+}
+
+/* Homepage entrance, in three phases (HomePage.jsx sets the classes).
+
+   opening  First visit this session: the logo's three bodies orbit, align
+            and fly up into the header logo (OpeningAnimation.jsx) over a
+            blank page. The headline waits, its animations held back so they
+            start fresh when the next phase begins.
+   title    Only the headline, plus the header logo the bodies just landed
+            on, while the headline's words fly in. The header keeps its space
+            (visibility, not display) so nothing shifts later.
+   align    The brand moment: SYZYGY means bodies coming into line, so once
+            the headline settles an axis in the logo's colours draws out from
+            its centre, and everything else unfolds from that line: the copy,
+            actions and badges open downward, the header fills in around the
+            logo. */
+.homepage-intro-opening > header,
+.homepage-intro-title > header,
+.homepage-intro-opening .hero-story-title,
+.homepage-intro-opening .hero-story-stack > :not(.hero-story-title),
+.homepage-intro-title .hero-story-stack > :not(.hero-story-title) {
+  visibility: hidden;
+  animation: none;
+}
+
+.homepage-intro-opening .hero-story-title *,
+.homepage-intro-opening .hero-story-title::after {
+  animation: none;
+}
+
+.homepage-intro-title > header [data-intro-logo] {
+  visibility: visible;
+}
+
+.homepage-intro-opening > footer,
+.homepage-intro-opening main > *:not(:first-child),
+.homepage-intro-title > footer,
+.homepage-intro-title main > *:not(:first-child) {
+  display: none;
+}
+
+/* The header fills in around the logo, which never moves or blinks: its
+   glass card and bar fade up from clear, and the wordmark and nav drop in. */
+.homepage-intro-align > header {
+  animation: intro-clear-in 0.9s ease 0.42s backwards;
+}
+
+.homepage-intro-align > header .glass {
+  animation: intro-clear-in 0.9s ease 0.42s backwards;
+}
+
+.homepage-intro-align > header [data-intro-fade] {
+  animation: intro-header-drop 0.9s cubic-bezier(.16, .84, .3, 1) 0.5s backwards;
+}
+
+@keyframes intro-clear-in {
+  from {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}
+
+.homepage-intro-align .hero-story-stack > :not(.hero-story-title) {
+  animation: intro-unfold 0.8s cubic-bezier(.16, .84, .3, 1) both;
+  animation-delay: calc(0.3s + var(--intro-step, 1) * 0.12s);
+}
+
+.homepage-intro-align .hero-story-title::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.35rem;
+  width: min(34rem, 72%);
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, #8b5cf6 22%, #6366f1 50%, #38bdf8 78%, transparent);
+  box-shadow: 0 0 18px rgba(99, 102, 241, 0.55), 0 0 42px rgba(56, 189, 248, 0.28);
+  pointer-events: none;
+  transform: translateX(-50%) scaleX(0);
+  animation: intro-axis 1.5s cubic-bezier(.65, 0, .35, 1) both;
+}
+
+html.theme-dark .homepage-intro-align .hero-story-title::after {
+  background: linear-gradient(90deg, transparent, #a78bfa 22%, #f8fafc 50%, #38bdf8 78%, transparent);
+  box-shadow: 0 0 18px rgba(248, 250, 252, 0.45), 0 0 42px rgba(139, 92, 246, 0.4);
+}
+
+@keyframes intro-axis {
+  0% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(0);
+  }
+  42% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(1) scaleY(0.5);
+  }
+}
+
+@keyframes intro-unfold {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px);
+    clip-path: inset(0 0 100% 0);
+    filter: blur(2px);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(-4rem -4rem -4rem -4rem);
+    filter: none;
+  }
+}
+
+@keyframes intro-header-drop {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+  }
+}
+
+/* After the opening, "Aligning" is born from the logo's bodies and handed to
+   the headline already in place (OpeningAnimation.jsx), so its own entrance
+   is skipped and the rest of the title is pulled forward by the time that
+   entrance would have taken. HomePage.jsx sets the class; TITLE_SHIFT_MS
+   there must match --title-shift. */
+.homepage-aligning-born {
+  --title-shift: 0.7s;
+}
+
+.homepage-aligning-born .hero-story-aligning {
+  animation: none;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homepage-intro > header,
+  .homepage-intro .hero-story-stack > *,
+  .homepage-intro .hero-story-title::after {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}

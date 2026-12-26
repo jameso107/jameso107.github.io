@@ -63,11 +63,11 @@ export default function Work() {
             <SpotlightCard
               key={project.title}
               spotlightColor="rgba(56, 189, 248, 0.16)"
-              className="group rounded-3xl bg-gradient-to-br from-white to-white/60 backdrop-blur-sm p-8 border border-slate-200 hover:border-slate-300 transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl animate-reveal"
+              className="group overflow-hidden rounded-3xl bg-gradient-to-br from-white to-white/60 backdrop-blur-sm p-8 border border-slate-200 hover:border-slate-300 transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl animate-reveal"
               style={{ animationDelay: `${idx * 0.1}s` }}
             >
               {/* Gradient glow */}
-              <div className={`absolute inset-0 rounded-3xl bg-gradient-to-br ${project.gradient} opacity-0 group-hover:opacity-10 blur-xl transition-opacity duration-500`}></div>
+              <div className={`card-hover-glow bg-gradient-to-r ${project.gradient}`} aria-hidden="true" />
               
               <div className="relative z-10">
                 <div className="mb-4">

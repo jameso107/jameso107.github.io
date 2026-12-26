@@ -104,7 +104,7 @@ post when its `title` would overflow the tag.
 
 ## Prerendering
 
-GitHub Pages has no SPA rewrite rule. Without a file at `/careers`, it answers
+GitHub Pages has no SPA rewrite rule. Without a file at `/team`, it answers
 **HTTP 404** and serves `404.html`, which boots the app — the visitor sees the
 right page, but every crawler sees a 404, including for URLs listed in
 `sitemap.xml`.

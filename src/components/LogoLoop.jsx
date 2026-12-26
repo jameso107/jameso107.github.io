@@ -69,7 +69,20 @@ const useImageLoader = (seqRef, onLoad, dependencies) => {
   }, [onLoad, seqRef, dependencies]);
 };
 
-const useAnimationLoop = (trackRef, targetVelocity, seqWidth, seqHeight, isHovered, hoverSpeed, isVertical) => {
+// Only run the loop while the strip is on (or near) the screen.
+const useOnScreen = ref => {
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver !== 'function') return undefined;
+    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), { rootMargin: '200px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+  return onScreen;
+};
+
+const useAnimationLoop = (trackRef, targetVelocity, seqWidth, seqHeight, isHovered, hoverSpeed, isVertical, onScreen = true) => {
   const rafRef = useRef(null);
   const lastTimestampRef = useRef(null);
   const offsetRef = useRef(0);
@@ -92,6 +105,12 @@ const useAnimationLoop = (trackRef, targetVelocity, seqWidth, seqHeight, isHover
         ? `translate3d(0, ${-offsetRef.current}px, 0)`
         : `translate3d(${-offsetRef.current}px, 0, 0)`;
       track.style.transform = transformValue;
+    }
+
+    if (!onScreen) {
+      // Paused off screen; the offset is kept, so it resumes where it left off.
+      lastTimestampRef.current = null;
+      return undefined;
     }
 
     if (prefersReduced) {
@@ -137,7 +156,7 @@ const useAnimationLoop = (trackRef, targetVelocity, seqWidth, seqHeight, isHover
       }
       lastTimestampRef.current = null;
     };
-  }, [targetVelocity, seqWidth, seqHeight, isHovered, hoverSpeed, isVertical, trackRef]);
+  }, [targetVelocity, seqWidth, seqHeight, isHovered, hoverSpeed, isVertical, trackRef, onScreen]);
 };
 
 export const LogoLoop = memo(({
@@ -220,6 +239,8 @@ export const LogoLoop = memo(({
 
   useImageLoader(seqRef, updateDimensions, [logos, gap, logoHeight, isVertical]);
 
+  const onScreen = useOnScreen(containerRef);
+
   useAnimationLoop(
     trackRef,
     targetVelocity,
@@ -227,7 +248,8 @@ export const LogoLoop = memo(({
     seqHeight,
     isHovered,
     effectiveHoverSpeed,
-    isVertical
+    isVertical,
+    onScreen
   );
 
   const cssVariables = useMemo(() => ({
@@ -301,7 +323,9 @@ export const LogoLoop = memo(({
         height={item.height}
         alt={item.alt ?? ''}
         title={item.title}
-        loading="lazy"
+        // Eager: the loop measures its width once every logo has loaded, and
+        // the copies sit off to the side where lazy loading would hold them back.
+        loading="eager"
         decoding="async"
         draggable={false} />
     );

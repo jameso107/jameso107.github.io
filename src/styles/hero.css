@@ -1,0 +1,487 @@
+/* Hero headline: layout, the word-by-word fly-in, "your business", copy reveal and "you" highlight.
+   Phone-size keyframes and reduced-motion overrides sit at the bottom so they win. */
+
+.hero-story-title {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+
+.hero-story-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-story-stack > * + * {
+  margin-top: 2rem;
+}
+
+.hero-story-stack > .landing-reveal-copy {
+  margin-top: 2.75rem;
+}
+
+.hero-story-phrase {
+  display: inline-block;
+  transform-origin: center 70%;
+  backface-visibility: hidden;
+  will-change: transform, opacity, filter;
+  opacity: 0;
+}
+
+.hero-story-aligning {
+  animation: hero-from-top-left .72s cubic-bezier(.16, .78, .24, 1) calc(.08s - var(--title-shift, 0s)) both;
+}
+
+.hero-story-ai {
+  animation:
+    hero-from-top-left .82s cubic-bezier(.16, .78, .24, 1) calc(.82s - var(--title-shift, 0s)) both,
+    ai-purple-pulse 1.42s ease-in-out calc(.82s - var(--title-shift, 0s)) both;
+}
+
+.hero-story-people {
+  animation:
+    hero-from-top-right .82s cubic-bezier(.16, .78, .24, 1) calc(1.68s - var(--title-shift, 0s)) both,
+    people-color-reveal .95s ease calc(1.68s - var(--title-shift, 0s)) both;
+}
+
+.hero-story-connector {
+  display: inline-block;
+  opacity: 0;
+  will-change: transform, opacity;
+  transform-origin: center;
+}
+
+.hero-story-connector-ai {
+  animation: constellation-connector 0.42s cubic-bezier(.2, .75, .25, 1) calc(1.48s - var(--title-shift, 0s)) both;
+}
+
+.hero-story-connector-and {
+  animation: constellation-connector 0.48s cubic-bezier(.2, .75, .25, 1) calc(2.34s - var(--title-shift, 0s)) both;
+}
+
+@keyframes constellation-connector {
+  0% {
+    opacity: 0;
+    transform: translate3d(-8px, -10px, 0) scale(.82) rotate(-18deg);
+    filter: blur(3px);
+  }
+  68% {
+    opacity: 1;
+    transform: translate3d(1px, 1px, 0) scale(1.08) rotate(3deg);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0);
+  }
+}
+
+/* "your business" is painted with background-clip: text, which only paints
+   inside the element's box, so the descender of the "y" (and the overhang of
+   the last "s") was sliced off flat below the line box. Pad the box out to
+   cover the glyphs, and cancel the padding with negative margins so layout
+   and line spacing are unchanged. */
+.headline-business {
+  padding: 0.08em 0.06em 0.24em;
+  margin: -0.08em -0.06em -0.24em;
+  color: var(--ink);
+  animation:
+    hero-business-impact 1s cubic-bezier(.10, .82, .16, 1) calc(2.54s - var(--title-shift, 0s)) both,
+    headline-business-light-final 1s cubic-bezier(.45, 0, .55, 1) calc(3.30s - var(--title-shift, 0s)) forwards,
+    headline-business-dramatic 1s ease calc(3.16s - var(--title-shift, 0s)) both,
+    constellation-color-leak 1s ease calc(2.88s - var(--title-shift, 0s)) both;
+}
+
+@keyframes headline-business-light-final {
+  0% {
+    color: #8178c7;
+  }
+  35% {
+    color: #6f78c2;
+  }
+  70% {
+    color: #5d75b8;
+  }
+  100% {
+    color: transparent;
+    background-image: linear-gradient(90deg, #8178c7, #697aca, #5d75b8, #526da8, #6d83b9);
+    background-size: 200% 100%;
+    background-position: 0 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+.hero-story-period {
+  display: inline-block;
+  color: #f8fafc;
+  opacity: 0;
+  filter: blur(3px);
+  transform: scale(.72) translateY(4px);
+  animation: hero-period-arrival .58s cubic-bezier(.2, .75, .25, 1) calc(3.58s - var(--title-shift, 0s)) forwards;
+  text-shadow: 0 0 14px rgba(248, 250, 252, 0.42);
+}
+
+@keyframes hero-period-arrival {
+  0% {
+    opacity: 0;
+    filter: blur(3px);
+    transform: scale(.72) translateY(4px);
+  }
+  65% {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1.12) translateY(-1px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes hero-from-top-left {
+  0% {
+    opacity: 0;
+    transform: translate3d(-14vw, -28vh, 0) scale(.94);
+    filter: blur(5px);
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.035);
+    filter: blur(0);
+  }
+  88% {
+    transform: translate3d(0, 1px, 0) scale(.995);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hero-from-top-right {
+  0% {
+    opacity: 0;
+    transform: translate3d(14vw, -28vh, 0) scale(.94);
+    filter: blur(5px);
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.035);
+    filter: blur(0);
+  }
+  88% {
+    transform: translate3d(0, 1px, 0) scale(.995);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ai-purple-pulse {
+  0% {
+    color: #8b5cf6;
+    text-shadow: 0 0 8px rgba(139, 92, 246, 0.18);
+  }
+  28% {
+    color: #a78bfa;
+    text-shadow: 0 0 18px rgba(167, 139, 250, 0.48);
+  }
+  52% {
+    color: #6d28d9;
+    text-shadow: 0 0 24px rgba(109, 40, 217, 0.62);
+  }
+  76% {
+    color: #6366f1;
+    text-shadow: 0 0 16px rgba(99, 102, 241, 0.42);
+  }
+  100% {
+    color: #8b5cf6;
+    text-shadow: 0 0 0 transparent;
+  }
+}
+
+@keyframes people-color-reveal {
+  0% {
+    opacity: 0;
+    color: rgba(56, 189, 248, 0);
+    text-shadow: 0 0 0 transparent;
+  }
+  42% {
+    opacity: 0.58;
+    color: rgba(56, 189, 248, 0.58);
+  }
+  100% {
+    opacity: 1;
+    color: #0ea5e9;
+    text-shadow: 0 0 12px rgba(14, 165, 233, 0.18);
+  }
+}
+
+@keyframes hero-business-impact {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -38vh, 0) scale(.82) rotate(.8deg);
+    filter: blur(7px);
+  }
+  46% {
+    opacity: 1;
+    transform: translate3d(0, 5px, 0) scale(1.18) rotate(-.4deg);
+    filter: blur(0);
+  }
+  64% {
+    transform: translate3d(0, -8px, 0) scale(.96) rotate(.18deg);
+  }
+  78% {
+    transform: translate3d(0, 3px, 0) scale(1.04) rotate(-.08deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0);
+  }
+}
+
+@keyframes hero-from-top-center {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -34vh, 0) scale(.9);
+    filter: blur(6px);
+  }
+  68% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale(1.045);
+    filter: blur(0);
+  }
+  84% {
+    transform: translate3d(0, 2px, 0) scale(.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes headline-business-dramatic {
+  0%, 18% {
+    transform: scale(1.14);
+    text-shadow:
+      0 0 22px rgba(139, 92, 246, 0.88),
+      0 0 52px rgba(59, 130, 246, 0.62);
+  }
+  55% {
+    transform: scale(1);
+    text-shadow:
+      0 0 10px rgba(139, 92, 246, 0.38),
+      0 0 24px rgba(59, 130, 246, 0.24);
+  }
+  100% {
+    text-shadow: 0 0 0 transparent;
+  }
+}
+
+@keyframes constellation-color-leak {
+  0% {
+    text-shadow:
+      -14px 0 16px rgba(139, 92, 246, 0.62),
+      14px 0 16px rgba(14, 165, 233, 0.48);
+  }
+  45% {
+    text-shadow:
+      -8px 0 20px rgba(139, 92, 246, 0.78),
+      8px 0 20px rgba(56, 189, 248, 0.58);
+  }
+  72% {
+    text-shadow:
+      -3px 0 12px rgba(139, 92, 246, 0.42),
+      3px 0 12px rgba(56, 189, 248, 0.34);
+  }
+  100% {
+    text-shadow: 0 0 0 transparent;
+  }
+}
+
+.landing-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: landing-reveal-in 0.58s cubic-bezier(.2, .7, .2, 1) forwards;
+}
+
+.landing-reveal-copy {
+  animation-delay: 0.08s;
+}
+
+.landing-reveal-actions {
+  animation-delay: 0.16s;
+}
+
+.landing-reveal-badges {
+  animation-delay: 0.24s;
+}
+
+.hero-description-lead {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.hero-description-action {
+  color: #4338ca;
+  font-weight: 700;
+}
+
+html.theme-dark .hero-description-action {
+  color: #c4b5fd;
+}
+
+@keyframes landing-reveal-in {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-you {
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+  color: #6d28d9;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 18px rgba(139, 92, 246, 0.28);
+  transition: color 250ms ease, text-shadow 250ms ease;
+}
+
+.hero-you::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -0.12em;
+  right: -0.12em;
+  bottom: -0.02em;
+  height: 0.22em;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #8b5cf6, #3b82f6);
+  opacity: 0.24;
+  transform: rotate(-1deg);
+  transition: opacity 250ms ease, height 250ms ease;
+}
+
+.hero-you:hover {
+  color: #4338ca;
+  text-shadow: 0 0 22px rgba(139, 92, 246, 0.42);
+}
+
+.hero-you:hover::after {
+  height: 0.28em;
+  opacity: 0.34;
+}
+
+html.theme-dark .hero-you {
+  color: #c4b5fd;
+  text-shadow: 0 0 20px rgba(167, 139, 250, 0.38);
+}
+
+html.theme-dark .hero-you::after {
+  background: linear-gradient(90deg, #a78bfa, #38bdf8);
+  opacity: 0.34;
+}
+
+@keyframes headline-slam {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(.92);
+    filter: blur(3px);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.025);
+    filter: blur(0);
+  }
+  82% {
+    transform: translateY(2px) scale(.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes headline-business-color {
+  0% { color: #8b5cf6; }
+  35% { color: #6366f1; }
+  70% { color: #3b82f6; }
+  100% { color: var(--ink); }
+}
+
+@media (max-width: 767px) {
+  .hero-story-stack > .landing-reveal-copy {
+    margin-top: 2rem;
+  }
+
+  @keyframes hero-from-top-left {
+    0% { opacity: 0; transform: translate3d(-8vw, -18vh, 0) scale(.94); filter: blur(4px); }
+    72% { opacity: 1; transform: translate3d(0, -2px, 0) scale(1.035); filter: blur(0); }
+    88% { transform: translate3d(0, 1px, 0) scale(.995); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  @keyframes hero-from-top-right {
+    0% { opacity: 0; transform: translate3d(8vw, -18vh, 0) scale(.94); filter: blur(4px); }
+    72% { opacity: 1; transform: translate3d(0, -2px, 0) scale(1.035); filter: blur(0); }
+    88% { transform: translate3d(0, 1px, 0) scale(.995); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  /* "your business" fills nearly the whole line on a phone, so its desktop
+     slam (118%) and pulse (114%) spill over the words around it. Same beats,
+     scaled to stay inside the line. */
+  @keyframes hero-business-impact {
+    0% { opacity: 0; transform: translate3d(0, -20vh, 0) scale(.9); filter: blur(5px); }
+    46% { opacity: 1; transform: translate3d(0, 3px, 0) scale(1.03); filter: blur(0); }
+    64% { transform: translate3d(0, -4px, 0) scale(.99); }
+    78% { transform: translate3d(0, 2px, 0) scale(1.01); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  @keyframes headline-business-dramatic {
+    0%, 18% {
+      transform: scale(1.03);
+      text-shadow: 0 0 14px rgba(139, 92, 246, 0.7), 0 0 28px rgba(59, 130, 246, 0.45);
+    }
+    55% {
+      transform: scale(1);
+      text-shadow: 0 0 8px rgba(139, 92, 246, 0.3), 0 0 16px rgba(59, 130, 246, 0.2);
+    }
+    100% { text-shadow: 0 0 0 transparent; }
+  }
+
+  @keyframes hero-from-top-center {
+    0% { opacity: 0; transform: translate3d(0, -22vh, 0) scale(.92); filter: blur(4px); }
+    68% { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.035); filter: blur(0); }
+    84% { transform: translate3d(0, 2px, 0) scale(.99); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-story-phrase,
+  .hero-story-connector,
+  .headline-business,
+  .hero-story-period,
+  .landing-reveal {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .headline-business {
+    color: transparent;
+    background-image: linear-gradient(90deg, #8178c7, #697aca, #5d75b8, #526da8, #6d83b9);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}

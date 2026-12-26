@@ -9,7 +9,7 @@
 //      swap the <head> tags (title, description, canonical, og:*, twitter:*,
 //      robots). JSON-LD is rendered by <SEO /> inside the tree, so it arrives
 //      in the HTML automatically.
-//   3. Emit redirect stubs for the retired /blog/ and /pricing/ URLs,
+//   3. Emit redirect stubs for the retired /blog/, /pricing/ and /careers/ URLs,
 //      sitemap.xml, llms.txt, and copy CNAME.
 //
 // Nothing here touches src/content/insights/*.md; a malformed article is
@@ -246,7 +246,6 @@ const llms = [
   `- Home: ${SITE_URL}/`,
   `- Services: ${SITE_URL}/services/`,
   `- Team: ${SITE_URL}/team/`,
-  `- Careers: ${SITE_URL}/careers/`,
   `- Insights: ${SITE_URL}/insights/`,
   '',
   '## Insights',
