@@ -19,6 +19,16 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.6s ease;
+  contain: layout style;
+}
+
+/* The colour cycle repaints every frame: run it only while the rocket shows. */
+.scroll-rocket .brand-fill {
+  animation-play-state: paused;
+}
+
+.scroll-rocket.is-on .brand-fill {
+  animation-play-state: running;
 }
 
 .scroll-rocket.is-on {
@@ -52,6 +62,7 @@ html.ship-flying .scroll-rocket {
 .scroll-rocket-fill {
   position: absolute;
   inset: 0;
+  will-change: transform;
   transform-origin: top;
   transform: scaleY(0);
   opacity: 0.8;
@@ -101,16 +112,18 @@ html.rocket-dragging .scroll-rocket-turn {
   height: 0.75rem;
   border-radius: 9999px;
   transform-origin: right;
-  transform: translateY(-50%) scaleX(0.2);
+  transform: translateY(-50%) scaleX(0.25);
   opacity: 0;
-  filter: blur(3px);
+  /* A soft tail without filter: blur, which repainted every frame. */
+  -webkit-mask-image: linear-gradient(to left, #000 35%, transparent);
+  mask-image: linear-gradient(to left, #000 35%, transparent);
   animation-duration: 0.6s;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: opacity 0.3s ease;
+  will-change: transform, opacity;
 }
 
 .scroll-rocket.is-moving .scroll-rocket-flame {
   opacity: 0.9;
-  transform: translateY(-50%) scaleX(1);
 }
 
 @media (prefers-reduced-motion: reduce) {
